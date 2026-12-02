@@ -1,0 +1,57 @@
+[
+  {
+    "name": "Grade for administer-tactic analysis is valid per analysis-grade schema",
+    "request": ".agents/skills/grade-story-analysis/_tests/_data/administer-tactic-types-and-delivery-methods.analysis.json",
+    "assertions": [
+      { "type": "isjson", "value": true },
+      {
+        "type": "json-schema",
+        "value": { "file": ".agents/skills/grade-story-analysis/schema/analysis-grade.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Grade for display-name analysis is valid per analysis-grade schema",
+    "request": ".agents/skills/grade-story-analysis/_tests/_data/display_name_story.analysis.json",
+    "assertions": [
+      { "type": "isjson", "value": true },
+      {
+        "type": "json-schema",
+        "value": { "file": ".agents/skills/grade-story-analysis/schema/analysis-grade.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Grade for improve-search analysis is valid per analysis-grade schema",
+    "request": ".agents/skills/grade-story-analysis/_tests/_data/improve-search-performance.analysis.json",
+    "assertions": [
+      { "type": "isjson", "value": true },
+      {
+        "type": "json-schema",
+        "value": { "file": ".agents/skills/grade-story-analysis/schema/analysis-grade.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Grade for expanded-administer analysis is valid per analysis-grade schema",
+    "request": ".agents/skills/grade-story-analysis/_tests/_data/expanded-administer-tactic-types.analysis.json",
+    "assertions": [
+      { "type": "isjson", "value": true },
+      {
+        "type": "json-schema",
+        "value": { "file": ".agents/skills/grade-story-analysis/schema/analysis-grade.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Grade for malformed analysis is valid per analysis-grade schema",
+    "request": "{\"title\": \"Untitled\", \"story\": {}, \"acceptance_criteria\": [], \"dependencies\": {}}",
+    "assertions": [
+      { "type": "isjson", "value": true },
+      {
+        "type": "json-schema",
+        "value": { "file": ".agents/skills/grade-story-analysis/schema/analysis-grade.schema.json" }
+      }
+    ]
+  }
+]

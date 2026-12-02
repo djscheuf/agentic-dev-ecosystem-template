@@ -1,0 +1,65 @@
+[
+  {
+    "name": "Canary - grade for administer-tactic analysis contains Reason",
+    "request": ".agents/skills/grade-story-analysis/_tests/_data/administer-tactic-types-and-delivery-methods.analysis.json",
+    "assertions": [
+      { "type": "icontains", "value": "Reason" }
+    ]
+  },
+  {
+    "name": "Canary - grade for display-name analysis contains Reason",
+    "request": ".agents/skills/grade-story-analysis/_tests/_data/display_name_story.analysis.json",
+    "assertions": [
+      { "type": "icontains", "value": "Reason" }
+    ]
+  },
+  {
+    "name": "Canary - grade for improve-search analysis contains Reason",
+    "request": ".agents/skills/grade-story-analysis/_tests/_data/improve-search-performance.analysis.json",
+    "assertions": [
+      { "type": "icontains", "value": "Reason" }
+    ]
+  },
+  {
+    "name": "Canary - grade for administer-tactic analysis contains recommendation",
+    "request": ".agents/skills/grade-story-analysis/_tests/_data/administer-tactic-types-and-delivery-methods.analysis.json",
+    "assertions": [
+      { "type": "icontains", "value": "recommendation" }
+    ]
+  },
+  {
+    "name": "Canary - grade for display-name analysis contains recommendation",
+    "request": ".agents/skills/grade-story-analysis/_tests/_data/display_name_story.analysis.json",
+    "assertions": [
+      { "type": "icontains", "value": "recommendation" }
+    ]
+  },
+  {
+    "name": "Canary - grade for improve-search analysis contains recommendation",
+    "request": ".agents/skills/grade-story-analysis/_tests/_data/improve-search-performance.analysis.json",
+    "assertions": [
+      { "type": "icontains", "value": "recommendation" }
+    ]
+  },
+  {
+    "name": "Canary - grade for administer-tactic analysis contains score",
+    "request": ".agents/skills/grade-story-analysis/_tests/_data/administer-tactic-types-and-delivery-methods.analysis.json",
+    "assertions": [
+      { "type": "icontains", "value": "score" }
+    ]
+  },
+  {
+    "name": "Canary - grade for display-name analysis contains score",
+    "request": ".agents/skills/grade-story-analysis/_tests/_data/display_name_story.analysis.json",
+    "assertions": [
+      { "type": "icontains", "value": "score" }
+    ]
+  },
+  {
+    "name": "Canary - grade for improve-search analysis contains score",
+    "request": ".agents/skills/grade-story-analysis/_tests/_data/improve-search-performance.analysis.json",
+    "assertions": [
+      { "type": "icontains", "value": "score" }
+    ]
+  }
+]
