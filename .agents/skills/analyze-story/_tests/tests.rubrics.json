@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Analysis captures relevant target persona for create-tactic story",
+    "request": ".agents/skills/analyze-story/_tests/_data/create-tactic-with-validation.intent.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Response JSON clearly captures a suitable target persona. The Persona's role should clearly relate to the story's value proposition, and relevant to the story's context.",
+        "threshold": 0.8
+      }
+    ]
+  },
+  {
+    "name": "Analysis captures relevant target persona for administer-tactic story",
+    "request": ".agents/skills/analyze-story/_tests/_data/administer-tactic-types-and-delivery-methods.intent.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Response JSON clearly captures a suitable target persona. The Persona's role should clearly relate to the story's value proposition, and relevant to the story's context.",
+        "threshold": 0.8
+      }
+    ]
+  },
+  {
+    "name": "Frontend story analysis lists mostly frontend or display-layer components",
+    "request": ".agents/skills/analyze-story/_tests/_data/display_name_story.intent.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Response captures affected components in capabilities analysis. Majority of listed components are Frontend or display-layer related.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Frontend story analysis captures frontend edge cases and error handling",
+    "request": ".agents/skills/analyze-story/_tests/_data/display_name_story.intent.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Response JSON captures Edge Cases and Error Handling scenarios, focusing on the front-end or display-layer concerns.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Backend story analysis lists mostly backend or persistence-layer components",
+    "request": ".agents/skills/analyze-story/_tests/_data/improve-search-performance.intent.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Response JSON captures affected components in capabilities analysis. Majority of listed components are Backend or persistence-layer related.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Backend story analysis captures backend edge cases and error handling",
+    "request": ".agents/skills/analyze-story/_tests/_data/improve-search-performance.intent.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Response JSON captures Edge Cases and Error Handling scenarios, focusing on the backend or persistence-layer concerns.",
+        "threshold": 0.7
+      }
+    ]
+  }
+]
