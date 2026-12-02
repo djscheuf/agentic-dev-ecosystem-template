@@ -103,11 +103,11 @@ export async function judge(criterionId, criterionText, artifactText, options = 
   } catch (error) {
     return failure(ErrorCode.RUN, `Judge invocation failed: ${error.message}`);
   }
-  if (response.error_code !== ErrorCode.NONE) return failure(response.error_code, response.reason);
+  if (response.error_code !== ErrorCode.NONE) return { ...failure(response.error_code, response.reason), usage: response.usage ?? null };
   try {
-    return normalize(extractJson(response.stdout), options.warn);
+    return { ...normalize(extractJson(response.stdout), options.warn), usage: response.usage ?? null };
   } catch (error) {
-    return failure(ErrorCode.INTERPRETATION, `Failed to parse judge JSON: ${error.message}`);
+    return { ...failure(ErrorCode.INTERPRETATION, `Failed to parse judge JSON: ${error.message}`), usage: response.usage ?? null };
   }
 }
 

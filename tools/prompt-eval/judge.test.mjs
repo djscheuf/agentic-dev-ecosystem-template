@@ -2,7 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { judge, normalize, extractJson, ErrorCode } from "./judge.mjs";
 import { runCommand, invokeDevin } from "./harness.mjs";
-import { readFile, stat } from "node:fs/promises";
+import { readFile, stat, writeFile } from "node:fs/promises";
+
+test("harness preserves exported usage, including on failed invocations", async () => {
+  const result = await invokeDevin("prompt", { timeoutMs: 1000, runner: async (_command, args) => {
+    await writeFile(args[args.indexOf("--export") + 1], JSON.stringify({ final_metrics: { total_prompt_tokens: 10, total_completion_tokens: 5, total_cached_tokens: 4 } }));
+    return { error_code: ErrorCode.RUN, reason: "failed", stdout: "" };
+  } });
+  assert.equal(result.error_code, ErrorCode.RUN);
+  assert.equal(result.usage.total_tokens, 15);
+  assert.equal(result.usage.cached_tokens, 4);
+  assert.equal(result.usage.cost_usd, null);
+});
 
 test("parallel harness calls use private unique prompt files and clean them on failure", async () => {
   const paths = [];
