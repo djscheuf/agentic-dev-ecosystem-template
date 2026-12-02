@@ -81,17 +81,25 @@ Mapping rules:
   access; match how the skill is normally invoked). If the source passed raw
   text, pass the text. Parameters must be JSON scalars and may not define a
   `request` key.
-- **Assertion mapping** (only `equals`, `icontains`, `isjson`, `json-schema`,
-  `llm-rubric` exist):
-  - `javascript`/`python` script assertions → closest built-in. Schema
-    validators become `json-schema` with `value: { "file": "<schema path>" }`;
-    the schema must be self-contained draft-07 (no `$ref`, no async). If no
-    built-in expresses the check, convert it to an `llm-rubric` phrased as a
-    verifiable claim and flag the semantic change to the user.
+- **Assertion mapping** (`equals`, `icontains`, `isjson`, `json-schema`,
+  `llm-rubric`, and `custom` exist):
+  - JavaScript script assertions become `custom` with
+    `value: { "file": "<repo-relative module path>", "function": "<export name>" }`.
+    Preserve deterministic checks; do not replace them with LLM judging.
+    CommonJS and ESM exports may be sync or async and receive `(output, context)`;
+    return `{ pass: boolean, score: number in [0,1], reason: string }`.
+    Assertion `config` is available as `context.config` and, for legacy helpers,
+    `context.vars.assert_config`. Request and parameters are in `context.vars`.
+    Modules are trusted local code, imported even during dry-run; functions run
+    only during evaluation. Python checks need a JavaScript adapter or explicit
+    follow-up rather than silently changing semantics.
+  - Schema validators become `json-schema` with `value: { "file": "<schema path>" }`;
+    the schema must be self-contained draft-07 (no `$ref`, no async).
   - `llm-rubric`: keep `value` text and `threshold`. Drop `metric` and
     `weight` — unsupported; record dropped weights in your summary.
-  - `assertion.config` is unsupported — fold config into `value` (e.g. schema
-    path becomes the `file` reference).
+  - Preserve `assertion.config` for custom assertions, including legacy
+    `vars.assert_config` settings. For schema assertions, move the schema path
+    into the `value.file` reference.
 - Keep the original `tests.yaml` files; do not delete the promptfoo suite —
   it is still runnable until migration is fully verified.
 
