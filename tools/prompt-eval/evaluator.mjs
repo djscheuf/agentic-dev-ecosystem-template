@@ -168,7 +168,8 @@ Flags filter assertions, not whole mixed tests; empty tests are omitted.
   -q, --quiet                Suppress phase diagnostics; machine output remains on stdout
 
 All file paths are repository-root-relative. Output precedence: --output, suite
-resultsPath, then a unique <suite>.results-<id>.json beside the suite.
+resultsPath, then <suite>.<UTC YYYYMMDDHHmm>.results.json beside the suite
+(-N is appended if that name is already taken within the same minute).
 Parent directories must exist; existing files are never overwritten.
 Reports contain {suite, runDate, results}: repository-relative suite path,
 UTC ISO run-start timestamp (before preflight), and per-model results.
@@ -237,7 +238,22 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
       suite.execution.max_concurrency = n;
     }
     const plan = planSuite(suite, values["deterministic-only"] ? "deterministic" : values["judge-only"] ? "judge" : "all");
-    const output = repoPath(root, values.output ?? suite.resultsPath ?? `${positionals[0].replace(/\.json$/i, "")}.results-${randomUUID()}.json`);
+    let defaultOutput;
+    if (!values.output && !suite.resultsPath) {
+      const stamp = runDate.replace(/[-:T]/g, "").slice(0, 12);
+      const base = `${positionals[0].replace(/\.json$/i, "")}.${stamp}`;
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const candidate = `${base}${attempt ? `-${attempt + 1}` : ""}.results.json`;
+        try { await lstat(repoPath(root, candidate)); }
+        catch (error) {
+          if (error.code !== "ENOENT") throw error;
+          defaultOutput = candidate;
+          break;
+        }
+      }
+      if (!defaultOutput) throw new Error("Could not find an available results filename");
+    }
+    const output = repoPath(root, values.output ?? suite.resultsPath ?? defaultOutput);
     if (suite.sources.includes(output)) throw new Error("Output cannot replace an input file");
     await outputAvailable(output);
     await (dependencies.preflight ?? preflightModels)(suite, plan);
