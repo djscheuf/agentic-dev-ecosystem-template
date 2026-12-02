@@ -2,7 +2,9 @@ import { readFile } from "node:fs/promises";
 import { resolve, relative, isAbsolute, sep } from "node:path";
 import Ajv from "ajv";
 
-const types = new Set(["equals", "icontains", "isjson", "json-schema", "llm-rubric"]);
+import { pathToFileURL } from "node:url";
+
+const types = new Set(["equals", "icontains", "isjson", "json-schema", "llm-rubric", "custom"]);
 const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const requireValue = (condition, message) => { if (!condition) throw new Error(message); };
 const text = (value) => typeof value === "string" && value.trim().length > 0;
@@ -86,7 +88,10 @@ export async function loadSuite(path, root) {
     for (const [index, assertion] of entry.assertions.entries()) {
       fields(assertion, ["type", "value", "threshold", "config"], "assertion");
       requireValue(types.has(assertion.type) && Object.hasOwn(assertion, "value"), "Assertion requires a supported type and value");
-      if (assertion.config !== undefined) fields(assertion.config, [], "assertion.config");
+      if (assertion.config !== undefined) {
+        requireValue(object(assertion.config), "assertion.config must be an object");
+        if (assertion.type !== "custom") fields(assertion.config, [], "assertion.config");
+      }
       if (assertion.threshold !== undefined) requireValue(assertion.type === "llm-rubric" && typeof assertion.threshold === "number" && assertion.threshold >= 0 && assertion.threshold <= 1, "Only rubric thresholds in [0,1] are supported");
       if (["equals", "icontains", "llm-rubric"].includes(assertion.type)) requireValue(typeof assertion.value === "string", `${assertion.type} requires a string value`);
       if (assertion.type === "isjson") requireValue(typeof assertion.value === "boolean", "isjson value must be boolean");
@@ -103,7 +108,17 @@ export async function loadSuite(path, root) {
         validate = validators.get(key);
         requireValue(!validate.$async, "Asynchronous JSON Schemas are not supported");
       }
-      assertions.push({ ...assertion, key: `assertion-${index + 1}`, validate });
+      let runCustom;
+      if (assertion.type === "custom") {
+        fields(assertion.value, ["file", "function"], "custom value");
+        requireValue(text(assertion.value.function), "custom value.function must name an exported function");
+        const full = repoPath(root, assertion.value.file);
+        sources.add(full);
+        const module = await import(pathToFileURL(full).href);
+        runCustom = module[assertion.value.function] ?? module.default?.[assertion.value.function];
+        requireValue(typeof runCustom === "function", `Custom export is not a function: ${assertion.value.file}:${assertion.value.function}`);
+      }
+      assertions.push({ ...assertion, key: `assertion-${index + 1}`, validate, runCustom });
     }
     tests.push({ ...entry, parameters, slug, rendered_prompt: rendered, assertions });
   }

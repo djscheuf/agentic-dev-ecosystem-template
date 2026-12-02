@@ -77,7 +77,16 @@ export async function evaluate(suite, plan, { invoke = invokeDevin, runJudge = j
     await Promise.all(job.test.assertions.filter((a) => a.type !== "llm-rubric").map(async (assertion) => {
       let result;
       try {
-        result = job.generation.error_code === ErrorCode.NONE ? deterministic(assertion, job.generation.stdout) : errorResult(job.generation.error_code, job.generation.reason);
+        if (job.generation.error_code !== ErrorCode.NONE) result = errorResult(job.generation.error_code, job.generation.reason);
+        else if (assertion.type === "custom") {
+          const raw = await assertion.runCustom(job.generation.stdout, {
+            config: structuredClone(assertion.config ?? {}),
+            vars: structuredClone({ ...job.test.parameters, request: job.test.request, assert_config: assertion.config ?? {} }),
+          });
+          result = raw && typeof raw.pass === "boolean" && Number.isFinite(raw.score) && raw.score >= 0 && raw.score <= 1 && typeof raw.reason === "string"
+            ? { ...verdict(raw.pass, raw.reason), score: raw.score }
+            : errorResult(ErrorCode.INTERPRETATION, "Custom assertion must return { pass: boolean, score: number in [0,1], reason: string }");
+        } else result = deterministic(assertion, job.generation.stdout);
       } catch (error) { result = errorResult(ErrorCode.RUN, error.message); }
       job.assertions.set(assertion.key, result);
       onEvent("det");
@@ -150,7 +159,7 @@ Flags filter assertions, not whole mixed tests; empty tests are omitted.
 
   -h, --help                 Show this help without reading files or calling models
   --dry-run                  Validate models and print a plan; no inference/output files
-  --deterministic-only       Select equals, icontains, isjson and json-schema
+  --deterministic-only       Select equals, icontains, isjson, json-schema and custom
   --judge-only               Select llm-rubric; mutually exclusive with deterministic-only
   -o, --output <path>         New JSON report path (never overwrites existing files)
   --repo-root <directory>    Explicit root; default: Git root of current directory
@@ -168,7 +177,13 @@ Only models needed by the selected mode are checked; no selected tests means no 
 Dry-run makes no inference calls; counts include targets even for deterministic-only.
 Named deterministic/judge test counts may overlap; assertion counts expand over models.
 LLM counts are planned counts; target failures can prevent actual judge calls.
-Retries and nonempty assertion.config are rejected in this initial version.
+Retries and nonempty assertion.config on built-in assertions are rejected.
+Custom assertions use value: {file, function} and optional config. Trusted local
+CommonJS/ESM modules load during validation (including dry-run); their exported
+function(output, context) runs only during evaluation, with raw response text,
+context.config and context.vars (request plus parameters). Sync/async functions
+must return {pass: boolean, score: number in [0,1], reason: string}. Exceptions
+and malformed results are runtime errors. Custom modules are not sandboxed.
 JSON Schema uses Ajv's strict draft-07 support; external $ref loading is not enabled.
 Normal runs create harness temporary files, invoke Devin, and create one report.
 Exit: 0 pass/empty/help/dry-run; 1 assertion failures; 2 config/preflight; 3 runtime errors.

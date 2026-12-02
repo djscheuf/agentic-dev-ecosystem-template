@@ -202,6 +202,61 @@ test("CLI help, quality failure and runtime error exit codes", async (t) => {
   assert.equal(await main(["suite.json", "--repo-root", root], { ...base, invoke: async () => { throw new Error("offline"); } }), 3);
 });
 
+test("custom assertions load CommonJS and ESM, await results, and preserve context", async (t) => {
+  const { root, config } = await fixture(t);
+  await writeFile(join(root, "checks.cjs"), 'exports.check = (output, context) => ({ pass: output === context.config.expected && context.vars.request === "first", score: 0.75, reason: "checked" });');
+  await writeFile(join(root, "checks.mjs"), 'export async function check() { await new Promise(resolve => setImmediate(resolve)); return { pass: false, score: 0.25, reason: "async failure" }; }');
+  config.tests = [{ name: "Custom", request: "first", assertions: [
+    { type: "custom", value: { file: "checks.cjs", function: "check" }, config: { expected: "hello" } },
+    { type: "custom", value: { file: "checks.mjs", function: "check" } },
+  ] }];
+  await writeFile(join(root, "suite.json"), JSON.stringify(config));
+  const suite = await loadSuite("suite.json", root);
+  const before = await readdir(root);
+  assert.equal(await main(["suite.json", "--repo-root", root, "--dry-run"], {
+    stdout: () => {}, stderr: () => {}, preflight: async () => {},
+    invoke: () => { throw new Error("must not generate"); },
+  }), 0);
+  assert.deepEqual(await readdir(root), before);
+  assert.equal(await main(["suite.json", "--repo-root", root, "--output", "checks.cjs", "--dry-run"], { stderr: () => {} }), 2);
+  assert.equal(planSuite(suite, "deterministic").counts.deterministic_assertions, 4);
+  assert.equal(planSuite(suite, "judge").counts.tests, 0);
+  const report = await evaluate(suite, planSuite(suite), { invoke: async () => ({ error_code: ErrorCode.NONE, stdout: "hello" }) });
+  const results = report["devin/target"].tests.custom.assertions;
+  assert.equal(results["assertion-1"].pass, true);
+  assert.equal(results["assertion-1"].score, 0.75);
+  assert.equal(results["assertion-2"].status, "fail");
+  assert.equal(results["assertion-2"].details, "async failure");
+  for (const value of [{ file: "../checks.cjs", function: "check" }, { file: "checks.cjs", function: "missing" }, { file: "missing.cjs", function: "check" }]) {
+    config.tests[0].assertions = [{ type: "custom", value }];
+    await writeFile(join(root, "suite.json"), JSON.stringify(config));
+    await assert.rejects(loadSuite("suite.json", root));
+  }
+});
+
+test("custom assertion exceptions and malformed results are errors, not quality failures", async (t) => {
+  const { suite } = await fixture(t);
+  for (const runCustom of [() => { throw new Error("broken"); }, async () => { throw new Error("rejected"); }, () => true, () => ({ pass: "false", score: 0, reason: "bad" }), () => ({ pass: true, score: 2, reason: "bad" })]) {
+    suite.tests = [{ ...suite.tests[0], assertions: [{ type: "custom", key: "assertion-1", value: { file: "test.cjs", function: "check" }, runCustom }] }];
+    const report = await evaluate(suite, planSuite(suite), { invoke: async () => ({ error_code: ErrorCode.NONE, stdout: "hello" }) });
+    assert.equal(report["devin/target"].tests.mixed.status, "error");
+    assert.equal(report["devin/target"].tests.mixed.score, null);
+  }
+});
+
+test("gradeAnalysis custom assertions use the original deterministic helpers", async () => {
+  const suite = await loadSuite("evals/gradeAnalysis.suite.json", process.cwd());
+  const plan = planSuite(suite, "deterministic");
+  assert.equal(plan.counts.judge_calls, 0);
+  assert.equal(plan.counts.deterministic_assertions, 30);
+  const output = JSON.stringify(Object.fromEntries(["business_value", "scope", "acceptance_criteria", "story_format", "dependencies"].map(section => [section, { score: 1, reason: "Reason", recommendation: "recommendation" }])));
+  const report = await evaluate(suite, plan, { invoke: async () => ({ error_code: ErrorCode.NONE, stdout: output }) });
+  const tests = report["devin/swe-2"].tests;
+  assert.equal(tests["business-value-scores-low-for-truncated-analysis"].pass, true);
+  assert.equal(tests["dependencies-scores-high-for-administer-tactic-analysis"].status, "fail");
+  assert.equal(report["devin/swe-2"].counts.errors, 0);
+});
+
 test("invalid configuration fails locally", async (t) => {
   for (const mutate of [
     (c) => { c.tests[0].assertions[0].type = "javascript"; },
