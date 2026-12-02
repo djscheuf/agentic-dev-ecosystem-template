@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "prompt": { "file": "tools/prompt-eval/example-prompt.txt" },
+  "models": [{ "id": "kimi-k2-7" }],
+  "judge": { "id": "kimi-k2-7" },
+  "execution": { "max_concurrency": 4, "timeout_seconds": 120 },
+  "tests": [
+    {
+      "name": "Returns a friendly JSON greeting",
+      "request": "Respond with a JSON object containing a greeting property that says Hello to Ada.",
+      "assertions": [
+        { "type": "icontains", "value": "Hello" },
+        { "type": "isjson", "value": true },
+        {
+          "type": "json-schema",
+          "value": {
+            "type": "object",
+            "properties": { "greeting": { "type": "string" } },
+            "required": ["greeting"]
+          }
+        },
+        { "type": "llm-rubric", "value": "The greeting addresses Ada in a friendly way.", "threshold": 0.8 }
+      ]
+    }
+  ]
+}
