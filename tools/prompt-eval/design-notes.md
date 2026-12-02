@@ -1,6 +1,6 @@
 # Prompt evaluator — working requirements and design
 
-A small, standalone JavaScript evaluator reads one JSON suite and writes a JSON report. This working design is dated 2026-11-30; implementation is not yet authorized, and proposals below remain open unless explicitly confirmed.
+A small, standalone JavaScript evaluator reads one JSON suite and writes a JSON report. Initial design: 2026-11-30; evaluator implementation: 2026-12-02. Increment sections below describe implemented behavior and supersede earlier proposals where noted.
 
 ## 1. Confirmed choices
 
@@ -107,18 +107,18 @@ Example external test list, using the same prompt:
 
 1. Parse suite/includes and read prompt; validate schemas/references, normalize defaults, render each test, and calculate planned calls.
 2. Preflight distinct target/judge pairs: executable/endpoint, credentials where checkable without inference, and model availability.
-3. Queue `(model, test)` jobs. Make one target call per job and share its response unchanged across assertions.
-4. Dispatch assertions independently, collecting in declaration order. Judge calls use the same provider-call limiter as targets.
+3. Queue `(model, test)` jobs with bounded concurrency. Make one target call per job, share its response unchanged, and run its selected deterministic assertions concurrently.
+4. Wait for all generation/deterministic jobs to finish across all models and tests. Only then run selected rubric assertions with bounded concurrency, preserving declaration order in the report. Deterministic quality failures do not suppress rubric checks; generation errors do, since no response is available.
 5. Aggregate assertions → test → model and write the report, including errors.
 
-Use bounded workers rather than rigid batch barriers. Never hold a provider-call permit while awaiting assertions, or judges may deadlock. Combined target/judge concurrency must not exceed the configured cap.
+The global deterministic→judge barrier is required by the user. Within each phase, bounded workers avoid unnecessary per-batch barriers. Do not hold a provider-call permit while awaiting a subsequent provider call. Target/judge phases do not overlap.
 
 Provider interface:
 
 - `validateModel(model) → supported | unsupported | unverifiable`, with diagnostic evidence.
 - `invoke(model, renderedPrompt, timeout, executionPolicy) → response, usage, duration, optional provider request ID`.
 - Unsupported models fail preflight. Unverifiable models require strict failure or an explicitly permitted paid probe; never silently substitute another model.
-- Reviewed Devin documentation does not establish a machine-readable model-list command; discovery is an implementation spike.
+- Current CLI discovery uses `devin models list --format json`, verified via CLI help and the user's successful output. Preflight recognizes family slugs/aliases and variant `model_uid` values; it never infers support from display labels. Authentication/catalog failures block both normal runs and dry-runs; only models required by the filtered plan are checked.
 - Spawn argument arrays, never interpolated shell commands. Use fresh sessions and explicit working directory/permissions. Read-only access must prevent fixture mutation and cross-test contamination.
 
 ## 5. Assertion and aggregation proposals
@@ -197,7 +197,7 @@ prompt-eval tools/prompt-eval/suite.json --dry-run
 prompt-eval --help
 ```
 
-- Dry-run validates local files/references, renders tests, and reports planned work without inference or output artifacts. Separate explicit remote preflight if model discovery requires network access.
+- Dry-run validates files/references, renders tests, verifies required models against Devin's catalog, and reports planned work without inference or output artifacts. Catalog preflight requires authentication/network access and is not an inference call.
 - Progress/diagnostics go to stderr. Decide stdout contract before EDD integration.
 - Suggested exits: 0 all pass; 1 completed with assertion failures; 2 configuration/preflight failure; 3 runtime error/incomplete run.
 - Proposed retries default to zero; retry only classified transient failures with documented backoff. Record attempts and usage. Never retry solely because a valid response is short.
@@ -224,16 +224,30 @@ prompt-eval --help
 - Existing backend support remains; this increment does not add provider preflight, usage accounting, threshold evaluation, or the full evaluator.
 - Offline verification: `node --test tools/prompt-eval/judge.test.mjs`. CLI supports `--help`, `-h`, and side-effect-free `--dry-run`; CLI errors exit 2, valid failures exit 1.
 
-## 9. Remaining decisions
+## Evaluator increment — 2026-12-02
 
-- Repository-root discovery and behavior outside a Git repository.
-- Exact request/parameter value types and explicit file-backed input support.
-- Assertion value/config contracts, JSON extraction policy, schema drafts/references, default rubric threshold, and API `Passed` versus serialized `pass`.
-- Runtime schema validation approach: Ajv or focused manual validation; strict duplicate-key policy.
-- Strict failure versus explicit paid probe when model discovery is unavailable.
-- Unknown/estimated USD cost policy and pricing source.
-- Weights, report envelope/metadata, output naming, and overwrite behavior.
-- Standalone delivery versus initial EDD run/inspect integration.
+- Entry point: `node tools/prompt-eval/evaluator.mjs tools/prompt-eval/example.json`. `--help`/`-h` describes CLI options and side effects; `--dry-run` validates local inputs and performs authenticated model preflight, but does not invoke inference or create output files. Filters determine required models: deterministic-only excludes the unused judge; empty selections require no catalog query.
+- `--deterministic-only` and `--judge-only` are mutually exclusive and filter individual assertions. Drop tests with no selected assertions. The user explicitly selected this mixed-test behavior and chose to judge responses even when deterministic assertions fail.
+- Dry-run reports named tests, named tests containing each kind (overlap is possible), model-expanded assertion counts, target calls, judge calls, and total LLM calls. One target call is needed per included model/test even in deterministic-only mode. Counts are planned, without retries; target failures may reduce actual judge calls.
+- Root defaults to `git rev-parse --show-toplevel`; `--repo-root` supports non-Git invocation. All suite/referenced/output paths are root-relative. Absolute file paths and lexical traversal outside root are rejected.
+- `config.mjs` manually validates suite structure, expands external arrays once, renders scalar parameters, and compiles JSON Schemas using the existing Ajv dependency. Internal references work; external `$ref` fetching and asynchronous schemas are unsupported. Unknown config fields, nonempty assertion config, and nonzero retries are explicitly rejected rather than ignored.
+- All five assertion types are implemented. `equals` compares exact text, `icontains` ignores case, `isjson` uses a boolean expected value, and `json-schema` uses inline or root-relative file schemas. JSON assertions use the same fenced-or-whole extraction as judge parsing. Invalid candidate JSON is a quality failure for schema checks, not an infrastructure error.
+- Rubric pass is derived from score and threshold (default 0.8), not the judge's independently generated boolean. Tests pass only when all selected assertions pass; score is their mean, or null on errors. Model overall is the percentage of included tests passing.
+- Reports remain model-first JSON and preserve request, rendered prompt, response, selected assertions, statuses/error codes, actual attempted call counts, timings, and usage. Native ATIF token/cost fields are propagated from the harness and summed across targets and judging; missing data stays null, and cached tokens are not added to overlapping totals. No dollar-price estimates are inferred from catalog display strings.
+- Harness invocations explicitly select `--permission-mode auto` and export usage. This is the CLI's read-only auto-approval mode, not a verified sandbox guarantee against all inherited configuration; read-only enforcement remains a harness/deployment responsibility.
+- `--output` selects a new report path; default is a unique results filename beside the suite. Output must not exist, parent directories must already exist, and publication is atomic without replacing another file. Dry-run checks output conflicts too.
+- `--max-concurrency` overrides the configured limit; `--verbose` shows phase events and `--quiet` suppresses diagnostics without suppressing machine output. Exit codes: 0 pass/empty/help/dry-run; 1 quality failures; 2 config/preflight; 3 runtime/report errors.
+- Verification: `node --test tools/prompt-eval/evaluator.test.mjs tools/prompt-eval/judge.test.mjs`. Live inference is not exercised in the agent environment because it lacks Devin authentication; model catalog parsing uses fixtures based on the user's output.
+
+## 9. Remaining work / decisions
+
+- Explicit file-backed request/parameter inputs beyond literal scalar parameters.
+- Strict duplicate-key parsing and file-size/resource limits.
+- Additional JSON Schema drafts, external references, and assertion-specific config options.
+- Verified read-only isolation across inherited agent permissions/configuration.
+- Dollar-cost estimates/provenance where provider exports do not provide USD values.
+- Weights, a versioned report envelope, and EDD run/inspect integration.
+- Retry policy and interruption-aware partial reports/cancellation. Current error handling collects ordinary generation/judging failures, but graceful signal-driven partial reporting is not implemented.
 
 ## 10. Eventual acceptance checks
 
