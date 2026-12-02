@@ -212,6 +212,18 @@ prompt-eval --help
 - Existing suites use custom JavaScript assertions. Deferring custom functions means v1 is not a drop-in replacement for all suites.
 - Defer caching, repeated trials, statistical comparisons, recursive includes, dashboards, services, databases, and automatic migration unless requested.
 
+## Judge/harness increment — 2026-12-02
+
+- `harness.mjs` owns agent invocation, configuration (`cwd`, `agentArgs`), prompt temporary files, and subprocess cleanup. Both judging and future artifact generation should use this boundary.
+- Read-only policy belongs to the selected harness, not the judge. The initial Devin adapter forwards agent configuration but does not independently establish read-only enforcement; deployment must supply a verified policy before claiming fixture protection.
+- Private temporary directories combine a hash of test name/instance, timestamp, and OS-generated random suffix. A hash plus timestamp alone does not guarantee uniqueness. Prompt files use mode `0600` and are cleaned in `finally` after invocation settles.
+- On POSIX, child processes run in their own process group; timeouts kill that group and wait for child closure before resolving/cleanup. Descendants that deliberately escape the group require stronger OS isolation. Windows returns a configuration error until an equivalent harness is supplied.
+- Verdicts carry `error_code`: `NONE`, `CONFIGURATION`, `RUN`, `TIMEOUT`, or `INTERPRETATION`, exported through a frozen JavaScript enum-like object. A valid failing verdict has `NONE`; error verdicts have `pass: false`, `score: null`, and a diagnostic `reason`.
+- Normalization warns to stderr (or an injected warning callback) for explicit boolean strings/0–1 numbers, numeric score strings, scalar/missing reasons, and scalar/missing evidence arrays. Invalid required fields, out-of-range scores, and non-string evidence entries are interpretation errors; scores are never clamped.
+- JSON extraction follows `evals/eval-script.js:matchesSchema`: parse the first fenced `json` block when present; otherwise parse the whole response. Do not greedily extract brace-delimited substrings from prose.
+- Existing backend support remains; this increment does not add provider preflight, usage accounting, threshold evaluation, or the full evaluator.
+- Offline verification: `node --test tools/prompt-eval/judge.test.mjs`. CLI supports `--help`, `-h`, and side-effect-free `--dry-run`; CLI errors exit 2, valid failures exit 1.
+
 ## 9. Remaining decisions
 
 - Repository-root discovery and behavior outside a Git repository.
