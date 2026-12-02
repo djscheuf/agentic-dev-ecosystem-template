@@ -158,8 +158,11 @@ Flags filter assertions, not whole mixed tests; empty tests are omitted.
   -v, --verbose              Report phase transitions on stderr
   -q, --quiet                Suppress phase diagnostics; machine output remains on stdout
 
-All file paths are repository-root-relative. Output defaults to a unique
-<suite>.results-<id>.json beside the suite. Parent directories must exist.
+All file paths are repository-root-relative. Output precedence: --output, suite
+resultsPath, then a unique <suite>.results-<id>.json beside the suite.
+Parent directories must exist; existing files are never overwritten.
+Reports contain {suite, runDate, results}: repository-relative suite path,
+UTC ISO run-start timestamp (before preflight), and per-model results.
 Normal and dry runs query Devin's model catalog (authentication/network required).
 Only models needed by the selected mode are checked; no selected tests means no query.
 Dry-run makes no inference calls; counts include targets even for deterministic-only.
@@ -196,6 +199,7 @@ async function writeReport(path, report) {
 }
 
 export async function main(args = process.argv.slice(2), dependencies = {}) {
+  const runDate = new Date().toISOString();
   const stdout = dependencies.stdout ?? console.log;
   const stderr = dependencies.stderr ?? console.error;
   let running = false;
@@ -218,7 +222,7 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
       suite.execution.max_concurrency = n;
     }
     const plan = planSuite(suite, values["deterministic-only"] ? "deterministic" : values["judge-only"] ? "judge" : "all");
-    const output = repoPath(root, values.output ?? `${positionals[0].replace(/\.json$/i, "")}.results-${randomUUID()}.json`);
+    const output = repoPath(root, values.output ?? suite.resultsPath ?? `${positionals[0].replace(/\.json$/i, "")}.results-${randomUUID()}.json`);
     if (suite.sources.includes(output)) throw new Error("Output cannot replace an input file");
     await outputAvailable(output);
     await (dependencies.preflight ?? preflightModels)(suite, plan);
@@ -228,7 +232,7 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
     }
     running = true;
     const report = await evaluate(suite, plan, { ...dependencies, onEvent: (event) => { if (values.verbose) stderr(event); dependencies.onEvent?.(event); } });
-    await writeReport(output, report);
+    await writeReport(output, { suite: suite.suitePath, runDate, results: report });
     const models = Object.values(report);
     const code = models.some((m) => m.counts.errors) ? 3 : models.some((m) => m.counts.failed) ? 1 : 0;
     stdout(JSON.stringify({ output, mode: plan.mode, counts: plan.counts, exit_code: code }));

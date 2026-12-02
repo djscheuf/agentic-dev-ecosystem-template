@@ -133,7 +133,17 @@ Provider interface:
 
 ## 6. Proposed report
 
-Keep model-first summaries and retain request/parameters/response/assertion evidence directly under each test. Values below are illustrative, not measurements.
+Saved reports use the metadata envelope below; the model map shown afterward is the contents of `results`, not the file root. Values are illustrative, not measurements.
+
+```json
+{
+  "suite": "evals/extractStoryIntent.suite.json",
+  "runDate": "2026-12-02T12:00:00.000Z",
+  "results": {}
+}
+```
+
+`suite` is the normalized repository-relative path to the source suite. `runDate` is captured once at CLI entry, before validation and preflight, as a UTC ISO-8601 timestamp. `results` retains the model summaries and all test/assertion evidence. The reusable `evaluate()` function still returns the inner model map; the CLI wraps it when saving.
 
 ```json
 {
@@ -183,7 +193,7 @@ Keep model-first summaries and retain request/parameters/response/assertion evid
 - Missing usage/cost yields null affected totals, known subtotals, and completeness flags. Actual zero remains zero. The example makes no judge calls, hence actual judge usage is zero.
 - Prefer provider-reported USD. Estimates require dated pricing and explicit provenance; do not equate token prices with subscription credits or charges.
 - Preserve per-call/per-attempt usage for auditability; abbreviated example omits those fields.
-- Consider a versioned envelope (`run`, `models`) for identity, schema version, timestamps, config digest, and interruption status; model-first versus envelope remains open.
+- The confirmed saved-report envelope is `{suite, runDate, results}`. Additional schema version, digest, and interruption metadata remain possible extensions.
 - Stable declaration order, atomic final writes, and explicit overwrite authorization for existing reports. Never overwrite suite/prompt/include files.
 - Reports may contain sensitive prompts/responses; document artifact location, retention, and optional redaction.
 
@@ -233,9 +243,9 @@ prompt-eval --help
 - `config.mjs` manually validates suite structure, expands external arrays once, renders scalar parameters, and compiles JSON Schemas using the existing Ajv dependency. Internal references work; external `$ref` fetching and asynchronous schemas are unsupported. Unknown config fields, nonempty assertion config, and nonzero retries are explicitly rejected rather than ignored.
 - All five assertion types are implemented. `equals` compares exact text, `icontains` ignores case, `isjson` uses a boolean expected value, and `json-schema` uses inline or root-relative file schemas. JSON assertions use the same fenced-or-whole extraction as judge parsing. Invalid candidate JSON is a quality failure for schema checks, not an infrastructure error.
 - Rubric pass is derived from score and threshold (default 0.8), not the judge's independently generated boolean. Tests pass only when all selected assertions pass; score is their mean, or null on errors. Model overall is the percentage of included tests passing.
-- Reports remain model-first JSON and preserve request, rendered prompt, response, selected assertions, statuses/error codes, actual attempted call counts, timings, and usage. Native ATIF token/cost fields are propagated from the harness and summed across targets and judging; missing data stays null, and cached tokens are not added to overlapping totals. No dollar-price estimates are inferred from catalog display strings.
+- Reports use a `{suite, runDate, results}` envelope around the model-first results and preserve request, rendered prompt, response, selected assertions, statuses/error codes, actual attempted call counts, timings, and usage. Native ATIF token/cost fields are propagated from the harness and summed across targets and judging; missing data stays null, and cached tokens are not added to overlapping totals. No dollar-price estimates are inferred from catalog display strings.
 - Harness invocations explicitly select `--permission-mode auto` and export usage. This is the CLI's read-only auto-approval mode, not a verified sandbox guarantee against all inherited configuration; read-only enforcement remains a harness/deployment responsibility.
-- `--output` selects a new report path; default is a unique results filename beside the suite. Output must not exist, parent directories must already exist, and publication is atomic without replacing another file. Dry-run checks output conflicts too.
+- Suites may specify optional `resultsPath`, for example `"resultsPath": "evals/extractStoryIntent.results.json"`. It must be a nonempty repository-relative file path. Output precedence is CLI `--output`, suite `resultsPath`, then a unique results filename beside the suite. Output must not exist, parent directories must already exist, and publication is atomic without replacing another file. Dry-run uses the same precedence and checks output conflicts and input-file protection too.
 - `--max-concurrency` overrides the configured limit; `--verbose` shows phase events and `--quiet` suppresses diagnostics without suppressing machine output. Exit codes: 0 pass/empty/help/dry-run; 1 quality failures; 2 config/preflight; 3 runtime/report errors.
 - Verification: `node --test tools/prompt-eval/evaluator.test.mjs tools/prompt-eval/judge.test.mjs`. Live inference is not exercised in the agent environment because it lacks Devin authentication; model catalog parsing uses fixtures based on the user's output.
 
@@ -246,7 +256,7 @@ prompt-eval --help
 - Additional JSON Schema drafts, external references, and assertion-specific config options.
 - Verified read-only isolation across inherited agent permissions/configuration.
 - Dollar-cost estimates/provenance where provider exports do not provide USD values.
-- Weights, a versioned report envelope, and EDD run/inspect integration.
+- Weights, report schema versioning, and EDD run/inspect integration.
 - Retry policy and interruption-aware partial reports/cancellation. Current error handling collects ordinary generation/judging failures, but graceful signal-driven partial reporting is not implemented.
 
 ## 10. Eventual acceptance checks

@@ -126,9 +126,47 @@ test("CLI writes a report, refuses existing outputs before inference and handles
   const { root } = await fixture(t, (config) => { config.tests = [config.tests[1]]; });
   const dependencies = { stdout: () => {}, stderr: () => {}, preflight: async () => {}, invoke: async () => ({ error_code: ErrorCode.NONE, stdout: "hello" }) };
   assert.equal(await main(["suite.json", "--repo-root", root, "--output", "report.json"], dependencies), 0);
-  assert.equal(JSON.parse(await readFile(join(root, "report.json"), "utf8"))["devin/target"].overall, 100);
+  assert.equal(JSON.parse(await readFile(join(root, "report.json"), "utf8")).results["devin/target"].overall, 100);
   assert.equal(await main(["suite.json", "--repo-root", root, "--output", "report.json"], { ...dependencies, invoke: () => { throw new Error("must not invoke"); } }), 2);
   assert.equal(await main(["suite.json", "--repo-root", root, "--judge-only", "--dry-run"], dependencies), 0);
+});
+
+test("suite resultsPath controls output, CLI overrides it, and report records kickoff metadata", async (t) => {
+  const { root } = await fixture(t, (config) => {
+    config.resultsPath = "configured-results.json";
+    config.tests = [config.tests[1]];
+  });
+  const started = Date.now();
+  let preflightTime;
+  const dependencies = {
+    stdout: () => {}, stderr: () => {},
+    preflight: async () => { preflightTime = Date.now(); },
+    invoke: async () => ({ error_code: ErrorCode.NONE, stdout: "hello" }),
+  };
+  assert.equal(await main(["./suite.json", "--repo-root", root], dependencies), 0);
+  const report = JSON.parse(await readFile(join(root, "configured-results.json"), "utf8"));
+  assert.deepEqual(Object.keys(report), ["suite", "runDate", "results"]);
+  assert.equal(report.suite, "suite.json");
+  assert.equal(new Date(report.runDate).toISOString(), report.runDate);
+  assert.ok(Date.parse(report.runDate) >= started);
+  assert.ok(Date.parse(report.runDate) <= preflightTime);
+  assert.equal(report.results["devin/target"].overall, 100);
+  assert.equal(await main(["suite.json", "--repo-root", root], { ...dependencies, preflight: () => { throw new Error("must not preflight"); } }), 2);
+  assert.equal(await main(["suite.json", "--repo-root", root, "--output", "override.json"], dependencies), 0);
+  assert.equal(JSON.parse(await readFile(join(root, "override.json"), "utf8")).suite, "suite.json");
+});
+
+test("resultsPath applies during dry-run and cannot overwrite suite inputs", async (t) => {
+  const { root, config } = await fixture(t, (c) => { c.resultsPath = "planned.json"; });
+  const logs = [];
+  const dependencies = { stdout: (line) => logs.push(line), stderr: () => {}, preflight: async () => {} };
+  assert.equal(await main(["suite.json", "--repo-root", root, "--dry-run"], dependencies), 0);
+  assert.equal(JSON.parse(logs[0]).output, join(root, "planned.json"));
+  await assert.rejects(readFile(join(root, "planned.json")), { code: "ENOENT" });
+  config.resultsPath = "prompt.md";
+  await writeFile(join(root, "suite.json"), JSON.stringify(config));
+  assert.equal(await main(["suite.json", "--repo-root", root, "--dry-run"], dependencies), 2);
+  assert.equal(await readFile(join(root, "prompt.md"), "utf8"), "{{request}}");
 });
 
 test("catalog preflight recognizes variant ids and family aliases, never descriptive text", async () => {
@@ -171,6 +209,11 @@ test("invalid configuration fails locally", async (t) => {
     (c) => { c.execution.max_concurrency = 0; },
     (c) => { c.tests[0].assertions[1].threshold = 2; },
     (c) => { c.models[0].provider = "unknown"; },
+    (c) => { c.resultsPath = null; },
+    (c) => { c.resultsPath = 42; },
+    (c) => { c.resultsPath = ""; },
+    (c) => { c.resultsPath = "../outside.json"; },
+    (c) => { c.resultsPath = "/tmp/results.json"; },
     (c) => { c.prompt.file = "missing.txt"; },
     (c) => { c.prompt.file = "../outside.txt"; },
     (c) => { c.tests[1].name = c.tests[0].name; },

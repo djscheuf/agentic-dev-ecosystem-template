@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { resolve, relative, isAbsolute } from "node:path";
+import { resolve, relative, isAbsolute, sep } from "node:path";
 import Ajv from "ajv";
 
 const types = new Set(["equals", "icontains", "isjson", "json-schema", "llm-rubric"]);
@@ -32,8 +32,9 @@ export async function loadSuite(path, root) {
     catch (error) { throw new Error(`${name}: ${error.message}`); }
   };
   const suite = await json(path);
-  fields(suite, ["version", "prompt", "models", "judge", "tests", "execution"], "suite");
+  fields(suite, ["version", "prompt", "models", "judge", "tests", "execution", "resultsPath"], "suite");
   requireValue(suite.version === 1, "suite.version must be 1");
+  if (suite.resultsPath !== undefined) repoPath(root, suite.resultsPath);
   fields(suite.prompt, ["file"], "prompt");
   const prompt = await read(suite.prompt.file);
   const expand = async (entries, kind) => {
@@ -106,7 +107,7 @@ export async function loadSuite(path, root) {
     }
     tests.push({ ...entry, parameters, slug, rendered_prompt: rendered, assertions });
   }
-  return { models, judge, execution, tests, root: resolve(root), sources: [...sources] };
+  return { models, judge, execution, tests, resultsPath: suite.resultsPath, suitePath: relative(resolve(root), repoPath(root, path)).split(sep).join("/"), root: resolve(root), sources: [...sources] };
 }
 
 export function planSuite(suite, mode = "all") {
