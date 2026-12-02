@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -63,9 +63,21 @@ export async function invokeDevin(prompt, { model, timeoutMs, testName = "judge"
     directory = await mkdtemp(join(tmpdir(), `judge-${salt}-${Date.now()}-`));
     const promptPath = join(directory, "prompt.md");
     await writeFile(promptPath, prompt, { encoding: "utf8", mode: 0o600 });
-    const args = ["-p", "--prompt-file", promptPath, ...agentArgs];
+    const exportPath = join(directory, "usage.json");
+    const args = ["-p", "--prompt-file", promptPath, "--permission-mode", "auto", ...agentArgs, "--export", exportPath];
     if (model) args.push("--model", model);
-    return await runner("devin", args, timeoutMs, { cwd });
+    const result = await runner("devin", args, timeoutMs, { cwd });
+    let usage = null;
+    try {
+      const metrics = JSON.parse(await readFile(exportPath, "utf8")).final_metrics;
+      const metric = (key) => typeof metrics?.[key] === "number" && Number.isFinite(metrics[key]) && metrics[key] >= 0 ? metrics[key] : null;
+      const prompt_tokens = metric("total_prompt_tokens");
+      const completion_tokens = metric("total_completion_tokens");
+      usage = { prompt_tokens, completion_tokens, cached_tokens: metric("total_cached_tokens"), total_tokens: prompt_tokens === null || completion_tokens === null ? null : prompt_tokens + completion_tokens, cost_usd: metric("total_cost_usd") };
+    } catch (error) {
+      if (error.code !== "ENOENT") console.warn("Devin harness: usage export unavailable or malformed");
+    }
+    return { ...result, usage };
   } catch (error) {
     return { error_code: ErrorCode.RUN, reason: `Devin harness failed: ${error.message}`, stdout: "" };
   } finally {
