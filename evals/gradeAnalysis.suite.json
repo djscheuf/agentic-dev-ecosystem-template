@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "prompt": { "file": ".agents/skills/grade-story-analysis/_tests/prompt.md" },
+  "models": [{ "id": "swe-2" }],
+  "judge": { "id": "swe-2" },
+  "execution": { "max_concurrency": 4, "timeout_seconds": 600 },
+  "tests": [
+    { "file": ".agents/skills/grade-story-analysis/_tests/tests.canary.json" },
+    { "file": ".agents/skills/grade-story-analysis/_tests/tests.schema.json" },
+    { "file": ".agents/skills/grade-story-analysis/_tests/tests.rubrics.json" }
+  ]
+}
