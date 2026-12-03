@@ -1,7 +1,7 @@
 {
   "version": 1,
   "prompt": { "file": ".agents/skills/design-story-implementation/_tests/prompt.standalone.md" },
-  "models": [{ "id": "swe-2" }],
+  "models": [{ "id": "claude-sonnet-5-5-medium" }],
   "judge": { "id": "swe-2" },
   "execution": { "max_concurrency": 4, "timeout_seconds": 600 },
   "tests": [
