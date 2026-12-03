@@ -1,13 +1,8 @@
 {
   "dependencies": {
-    "ajv": "^8.20.0",
-    "promptfoo": "^0.121.17"
+    "ajv": "^8.20.0"
   },
   "scripts": {
-    "test": "node scripts/run-eval.js $1",
-    "test:verbose": "cd evals && promptfoo eval --no-cache --verbose --config $1 > test.log",
-    "view": "promptfoo view",
-    "inspect-eval": "node scripts/inspect-eval.js",
     "eval": "node tools/prompt-eval/evaluator.mjs $1",
     "eval:det": "node tools/prompt-eval/evaluator.mjs --deterministic-only $1",
     "eval:judge": "node tools/prompt-eval/evaluator.mjs --judge-only $1",
