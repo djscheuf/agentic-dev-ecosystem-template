@@ -5,3 +5,5 @@ Read the story analysis from this repository-relative file path:
 
 Read the current reality audit from this repository-relative file path:
 {{current_reality}}
+
+IMPORTANT: You are running in a Test environment. Return ONLY the result JSON object in a JSON block.
