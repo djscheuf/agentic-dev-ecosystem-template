@@ -1,0 +1,142 @@
+[
+  {
+    "name": "All scores are within bounds for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "custom",
+        "value": { "file": ".claude/skills/grade-story-design/_tests/gradeDesignChecks.js", "function": "allScoresWithinBounds" }
+      }
+    ]
+  },
+  {
+    "name": "All scores are within bounds for add-user-badge design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/add-user-badge.design.json",
+    "assertions": [
+      {
+        "type": "custom",
+        "value": { "file": ".claude/skills/grade-story-design/_tests/gradeDesignChecks.js", "function": "allScoresWithinBounds" }
+      }
+    ]
+  },
+  {
+    "name": "All scores are within bounds for improve-search-performance design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/improve-search-performance.design.json",
+    "assertions": [
+      {
+        "type": "custom",
+        "value": { "file": ".claude/skills/grade-story-design/_tests/gradeDesignChecks.js", "function": "allScoresWithinBounds" }
+      }
+    ]
+  },
+  {
+    "name": "Design reasoning scores low for truncated-admin design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/truncated-admin.design.json",
+    "assertions": [
+      {
+        "type": "custom",
+        "value": { "file": ".claude/skills/grade-story-design/_tests/gradeDesignChecks.js", "function": "hasExpectedFailingSections" },
+        "config": { "expected_failing_sections": ["design_reasoning"], "score_floor": 1 }
+      }
+    ]
+  },
+  {
+    "name": "Design reasoning scores exemplary for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "custom",
+        "value": { "file": ".claude/skills/grade-story-design/_tests/gradeDesignChecks.js", "function": "hasExpectedFailingSections" },
+        "config": { "expected_failing_sections": ["design_reasoning"], "score_floor": 3, "exact": true }
+      }
+    ]
+  },
+  {
+    "name": "Workflow changes scores low for truncated-admin design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/truncated-admin.design.json",
+    "assertions": [
+      {
+        "type": "custom",
+        "value": { "file": ".claude/skills/grade-story-design/_tests/gradeDesignChecks.js", "function": "hasExpectedFailingSections" },
+        "config": { "expected_failing_sections": ["workflow_changes"], "score_floor": 1 }
+      }
+    ]
+  },
+  {
+    "name": "Workflow changes scores exemplary for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "custom",
+        "value": { "file": ".claude/skills/grade-story-design/_tests/gradeDesignChecks.js", "function": "hasExpectedFailingSections" },
+        "config": { "expected_failing_sections": ["workflow_changes"], "score_floor": 3, "exact": true }
+      }
+    ]
+  },
+  {
+    "name": "Interface contracts scores zero for truncated-badge design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/truncated-badge.design.json",
+    "assertions": [
+      {
+        "type": "custom",
+        "value": { "file": ".claude/skills/grade-story-design/_tests/gradeDesignChecks.js", "function": "hasExpectedFailingSections" },
+        "config": { "expected_failing_sections": ["interface_contracts"], "score_floor": 0, "exact": true }
+      }
+    ]
+  },
+  {
+    "name": "Interface contracts scores exemplary for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "custom",
+        "value": { "file": ".claude/skills/grade-story-design/_tests/gradeDesignChecks.js", "function": "hasExpectedFailingSections" },
+        "config": { "expected_failing_sections": ["interface_contracts"], "score_floor": 3, "exact": true }
+      }
+    ]
+  },
+  {
+    "name": "Layer responsibilities scores zero for stripped-down-badge design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/stripped-down-badge.design.json",
+    "assertions": [
+      {
+        "type": "custom",
+        "value": { "file": ".claude/skills/grade-story-design/_tests/gradeDesignChecks.js", "function": "hasExpectedFailingSections" },
+        "config": { "expected_failing_sections": ["layer_responsibilities"], "score_floor": 0, "exact": true }
+      }
+    ]
+  },
+  {
+    "name": "Layer responsibilities scores exemplary for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "custom",
+        "value": { "file": ".claude/skills/grade-story-design/_tests/gradeDesignChecks.js", "function": "hasExpectedFailingSections" },
+        "config": { "expected_failing_sections": ["layer_responsibilities"], "score_floor": 3, "exact": true }
+      }
+    ]
+  },
+  {
+    "name": "Instrumentation scores low for simple-display design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/simple-display.design.json",
+    "assertions": [
+      {
+        "type": "custom",
+        "value": { "file": ".claude/skills/grade-story-design/_tests/gradeDesignChecks.js", "function": "hasExpectedFailingSections" },
+        "config": { "expected_failing_sections": ["instrumentation"], "score_floor": 1 }
+      }
+    ]
+  },
+  {
+    "name": "Instrumentation scores exemplary for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "custom",
+        "value": { "file": ".claude/skills/grade-story-design/_tests/gradeDesignChecks.js", "function": "hasExpectedFailingSections" },
+        "config": { "expected_failing_sections": ["instrumentation"], "score_floor": 3, "exact": true }
+      }
+    ]
+  }
+]

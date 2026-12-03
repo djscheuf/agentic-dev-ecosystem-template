@@ -16,7 +16,8 @@
       "Exec(date)",
       "Exec(.agents/skills/validate-json-schema/scripts/validate-json-schema.sh)",
       "Exec(./.agents/skills/validate-json-schema/scripts/validate-json-schema.sh)",
-      "Exec(mkdir)"
+      "Exec(mkdir)",
+      "Exec(node)"
     ]
   }
 }

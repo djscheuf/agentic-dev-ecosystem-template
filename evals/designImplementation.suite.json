@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "prompt": { "file": ".agents/skills/design-story-implementation/_tests/prompt.standalone.md" },
+  "models": [{ "id": "claude-sonnet-5-5-medium" }],
+  "judge": { "id": "swe-2" },
+  "execution": { "max_concurrency": 4, "timeout_seconds": 600 },
+  "tests": [
+    { "file": ".agents/skills/design-story-implementation/_tests/tests.canary.json" },
+    { "file": ".agents/skills/design-story-implementation/_tests/tests.schema.json" },
+    { "file": ".agents/skills/design-story-implementation/_tests/tests.decisions.json" },
+    { "file": ".agents/skills/design-story-implementation/_tests/tests.rubrics.json" }
+  ]
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "name": "Canary - extracts functional requirements from example story",
+    "request": ".claude/skills/extract-story-intent/_tests/example_story.md",
+    "assertions": [
+      { "type": "icontains", "value": "Functional" }
+    ]
+  }
+]

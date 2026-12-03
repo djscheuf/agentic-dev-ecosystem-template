@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Canary - analysis mentions functional requirements for create-tactic story",
+    "request": ".claude/skills/analyze-story/_tests/_data/create-tactic-with-validation.intent.json",
+    "assertions": [
+      { "type": "icontains", "value": "Functional" }
+    ]
+  },
+  {
+    "name": "Canary - analysis mentions functional requirements for administer-tactic story",
+    "request": ".claude/skills/analyze-story/_tests/_data/administer-tactic-types-and-delivery-methods.intent.json",
+    "assertions": [
+      { "type": "icontains", "value": "Functional" }
+    ]
+  }
+]

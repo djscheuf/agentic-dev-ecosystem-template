@@ -1,0 +1,134 @@
+[
+  {
+    "name": "Captures target user for example story",
+    "request": ".agents/skills/extract-story-intent/_tests/example_story.md",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Response clearly captures a target user, with meaningful, specific value cases rather than generic descriptions",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Captures target user for tactic story",
+    "request": ".agents/skills/extract-story-intent/_tests/tactic_story.md",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Response clearly captures a target user, with meaningful, specific value cases rather than generic descriptions",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Captures target user for admin story",
+    "request": ".agents/skills/extract-story-intent/_tests/admin_story.md",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Response clearly captures a target user, with meaningful, specific value cases rather than generic descriptions",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Captures capability breakdown for example story",
+    "request": ".agents/skills/extract-story-intent/_tests/example_story.md",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Response captures capability breakdown with core action, inputs, outputs, state changes, clearly linked to provided story",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Captures capability breakdown for tactic story",
+    "request": ".agents/skills/extract-story-intent/_tests/tactic_story.md",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Response captures capability breakdown with core action, inputs, outputs, state changes, clearly linked to provided story",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Captures capability breakdown for admin story",
+    "request": ".agents/skills/extract-story-intent/_tests/admin_story.md",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Response captures capability breakdown with core action, inputs, outputs, state changes, clearly linked to provided story",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Links acceptance criteria to jobs to be done for example story",
+    "request": ".agents/skills/extract-story-intent/_tests/example_story.md",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "All Listed Acceptance Criteria are clearly linked to a Jobs to be Done, which is meaningfully tied to the target user's goals.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Links acceptance criteria to jobs to be done for tactic story",
+    "request": ".agents/skills/extract-story-intent/_tests/tactic_story.md",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "All Listed Acceptance Criteria are clearly linked to a Jobs to be Done, which is meaningfully tied to the target user's goals.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Links acceptance criteria to jobs to be done for admin story",
+    "request": ".agents/skills/extract-story-intent/_tests/admin_story.md",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "All Listed Acceptance Criteria are clearly linked to a Jobs to be Done, which is meaningfully tied to the target user's goals.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Places capability in user journey for example story",
+    "request": ".agents/skills/extract-story-intent/_tests/example_story.md",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Target Person clearly indicates where new capability fits into user journey, with before, during and after elements tied together.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Places capability in user journey for tactic story",
+    "request": ".agents/skills/extract-story-intent/_tests/tactic_story.md",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Target Person clearly indicates where new capability fits into user journey, with before, during and after elements tied together.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Places capability in user journey for admin story",
+    "request": ".agents/skills/extract-story-intent/_tests/admin_story.md",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "Target Person clearly indicates where new capability fits into user journey, with before, during and after elements tied together.",
+        "threshold": 0.7
+      }
+    ]
+  }
+]

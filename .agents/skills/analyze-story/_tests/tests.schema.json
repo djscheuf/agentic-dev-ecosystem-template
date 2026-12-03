@@ -1,0 +1,46 @@
+[
+  {
+    "name": "Analysis for create-tactic story is valid per analysis schema",
+    "request": ".agents/skills/analyze-story/_tests/_data/create-tactic-with-validation.intent.json",
+    "assertions": [
+      { "type": "isjson", "value": true },
+      {
+        "type": "json-schema",
+        "value": { "file": ".agents/skills/analyze-story/schema/analysis.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Analysis for administer-tactic story is valid per analysis schema",
+    "request": ".agents/skills/analyze-story/_tests/_data/administer-tactic-types-and-delivery-methods.intent.json",
+    "assertions": [
+      { "type": "isjson", "value": true },
+      {
+        "type": "json-schema",
+        "value": { "file": ".agents/skills/analyze-story/schema/analysis.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Analysis for display-name story is valid per analysis schema",
+    "request": ".agents/skills/analyze-story/_tests/_data/display_name_story.intent.json",
+    "assertions": [
+      { "type": "isjson", "value": true },
+      {
+        "type": "json-schema",
+        "value": { "file": ".agents/skills/analyze-story/schema/analysis.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Analysis for search-performance story is valid per analysis schema",
+    "request": ".agents/skills/analyze-story/_tests/_data/improve-search-performance.intent.json",
+    "assertions": [
+      { "type": "isjson", "value": true },
+      {
+        "type": "json-schema",
+        "value": { "file": ".agents/skills/analyze-story/schema/analysis.schema.json" }
+      }
+    ]
+  }
+]

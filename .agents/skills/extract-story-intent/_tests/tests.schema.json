@@ -1,0 +1,35 @@
+[
+  {
+    "name": "Extracted intent for example story is valid per story-intent schema",
+    "request": ".agents/skills/extract-story-intent/_tests/example_story.md",
+    "assertions": [
+      { "type": "isjson", "value": true },
+      {
+        "type": "json-schema",
+        "value": { "file": ".agents/skills/extract-story-intent/schema/story-intent.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Extracted intent for tactic story is valid per story-intent schema",
+    "request": ".agents/skills/extract-story-intent/_tests/tactic_story.md",
+    "assertions": [
+      { "type": "isjson", "value": true },
+      {
+        "type": "json-schema",
+        "value": { "file": ".agents/skills/extract-story-intent/schema/story-intent.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Extracted intent for admin story is valid per story-intent schema",
+    "request": ".agents/skills/extract-story-intent/_tests/admin_story.md",
+    "assertions": [
+      { "type": "isjson", "value": true },
+      {
+        "type": "json-schema",
+        "value": { "file": ".agents/skills/extract-story-intent/schema/story-intent.schema.json" }
+      }
+    ]
+  }
+]

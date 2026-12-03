@@ -20,6 +20,7 @@ DEFAULT_ENDINGS=(
   ".plan.json"
   ".plan.test-cases.json"
   ".review.yaml"
+  ".results.json"
 )
 
 DELETE=0

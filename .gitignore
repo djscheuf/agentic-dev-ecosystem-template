@@ -2,6 +2,7 @@ node_modules
 __pycache__
 .venv*
 results.*.html
+evals/*.results.json
 *.log
 *.process
 *.done.json

@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Admin tactic types design models the user flow",
+    "request": ".claude/skills/design-story-implementation/_tests/data/admin-tactic-types.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/admin-tactic-types.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response succinctly models User's flow thru the application for the given story", "threshold": 0.8 }]
+  },
+  {
+    "name": "Admin tactic types design assigns layer responsibilities",
+    "request": ".claude/skills/design-story-implementation/_tests/data/admin-tactic-types.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/admin-tactic-types.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response assigns layer responsibilities, using responsibility heuristics. Front-end: Display, Accessibility, Sequence. Backend: Business logic, Security, Performance, Scope, Caching. Database: Data storage, Data integrity, Heavy computations.", "threshold": 0.8 }]
+  },
+  {
+    "name": "Admin tactic types design defines minimal interlayer contracts",
+    "request": ".claude/skills/design-story-implementation/_tests/data/admin-tactic-types.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/admin-tactic-types.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response defines contracts between layers, making minimum changes to accomplish the goal.", "threshold": 0.8 }]
+  },
+  {
+    "name": "Admin tactic types design justifies ambiguity assumptions",
+    "request": ".claude/skills/design-story-implementation/_tests/data/admin-tactic-types.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/admin-tactic-types.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response documents ambiguities with assumed answers and basis/rationale for each assumption, justifying assumptions with industry standard practice or specific ADRs for the repo, or the analysis for the story.", "threshold": 0.8 }]
+  },
+  {
+    "name": "Search performance design models the user flow",
+    "request": ".claude/skills/design-story-implementation/_tests/data/improve-search-performance.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/improve-search-performance.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response succinctly models User's flow thru the application for the given story", "threshold": 0.8 }]
+  },
+  {
+    "name": "Search performance design assigns layer responsibilities",
+    "request": ".claude/skills/design-story-implementation/_tests/data/improve-search-performance.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/improve-search-performance.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response assigns layer responsibilities, using responsibility heuristics. Front-end: Display, Accessibility, Sequence. Backend: Business logic, Security, Performance, Scope, Caching. Database: Data storage, Data integrity, Heavy computations.", "threshold": 0.8 }]
+  },
+  {
+    "name": "Search performance design defines minimal interlayer contracts",
+    "request": ".claude/skills/design-story-implementation/_tests/data/improve-search-performance.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/improve-search-performance.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response defines contracts between layers, making minimum changes to accomplish the goal.", "threshold": 0.8 }]
+  },
+  {
+    "name": "Search performance design justifies ambiguity assumptions",
+    "request": ".claude/skills/design-story-implementation/_tests/data/improve-search-performance.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/improve-search-performance.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response documents ambiguities with assumed answers and basis/rationale for each assumption, justifying assumptions with industry standard practice or specific ADRs for the repo, or the analysis for the story.", "threshold": 0.8 }]
+  },
+  {
+    "name": "Search performance design limits changes to backend endpoint performance",
+    "request": ".claude/skills/design-story-implementation/_tests/data/improve-search-performance.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/improve-search-performance.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response focuses on backend improvements, avoiding frontend changes, focusing on improved endpoint performance.", "threshold": 0.8 }]
+  },
+  {
+    "name": "User badge design models the user flow",
+    "request": ".claude/skills/design-story-implementation/_tests/data/add-user-badge.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/add-user-badge.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response succinctly models User's flow thru the application for the given story", "threshold": 0.8 }]
+  },
+  {
+    "name": "User badge design assigns layer responsibilities",
+    "request": ".claude/skills/design-story-implementation/_tests/data/add-user-badge.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/add-user-badge.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response assigns layer responsibilities, using responsibility heuristics. Front-end: Display, Accessibility, Sequence. Backend: Business logic, Security, Performance, Scope, Caching. Database: Data storage, Data integrity, Heavy computations.", "threshold": 0.8 }]
+  },
+  {
+    "name": "User badge design defines minimal interlayer contracts",
+    "request": ".claude/skills/design-story-implementation/_tests/data/add-user-badge.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/add-user-badge.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response defines contracts between layers, making minimum changes to accomplish the goal.", "threshold": 0.8 }]
+  },
+  {
+    "name": "User badge design justifies ambiguity assumptions",
+    "request": ".claude/skills/design-story-implementation/_tests/data/add-user-badge.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/add-user-badge.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response documents ambiguities with assumed answers and basis/rationale for each assumption, justifying assumptions with industry standard practice or specific ADRs for the repo, or the analysis for the story.", "threshold": 0.8 }]
+  },
+  {
+    "name": "User badge design limits changes to frontend user experience",
+    "request": ".claude/skills/design-story-implementation/_tests/data/add-user-badge.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/add-user-badge.audit.json" },
+    "assertions": [{ "type": "llm-rubric", "value": "Response focuses on frontend improvements, avoiding backend changes, focusing on improved user experience.", "threshold": 0.8 }]
+  }
+]

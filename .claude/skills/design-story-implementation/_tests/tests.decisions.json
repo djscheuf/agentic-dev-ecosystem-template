@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Admin tactic types design has sound architectural decision basis",
+    "request": ".claude/skills/design-story-implementation/_tests/data/admin-tactic-types.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/admin-tactic-types.audit.json" },
+    "assertions": [{ "type": "custom", "value": { "file": ".claude/skills/design-story-implementation/_tests/designChecks.js", "function": "hasSoundDecisionBasis" } }]
+  },
+  {
+    "name": "Search performance design has sound architectural decision basis",
+    "request": ".claude/skills/design-story-implementation/_tests/data/improve-search-performance.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/improve-search-performance.audit.json" },
+    "assertions": [{ "type": "custom", "value": { "file": ".claude/skills/design-story-implementation/_tests/designChecks.js", "function": "hasSoundDecisionBasis" } }]
+  },
+  {
+    "name": "User badge design has sound architectural decision basis",
+    "request": ".claude/skills/design-story-implementation/_tests/data/add-user-badge.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/add-user-badge.audit.json" },
+    "assertions": [{ "type": "custom", "value": { "file": ".claude/skills/design-story-implementation/_tests/designChecks.js", "function": "hasSoundDecisionBasis" } }]
+  }
+]
