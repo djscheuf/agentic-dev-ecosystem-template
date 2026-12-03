@@ -28,7 +28,11 @@ from .approval import (
     request_human_approval_activity,
 )
 from .finalize_run import finalize_run_activity
-from .workflow import EddRefinementWorkflow
+# The promptfoo-backed implementation in .workflow is retained for reference
+# but is no longer registered; the canary in .canary is registered under the
+# same workflow type name and raises EddRefinementDeprecatedError on start.
+from .canary import EddRefinementWorkflow as CanaryWorkflow
+# from .workflow import EddRefinementWorkflow
 
 WORKFLOW_TYPE = "EddRefinementWorkflow"
 ACTIVITY_TYPES = (
@@ -86,7 +90,7 @@ ACTIVITIES = (
 
 
 def register(registry) -> None:
-    registry.workflow(name=WORKFLOW_TYPE)(EddRefinementWorkflow)
+    registry.workflow(name=WORKFLOW_TYPE)(CanaryWorkflow)
     for activity_type in ACTIVITIES:
         registry.register_activity(activity_type)
 

@@ -3,6 +3,12 @@
 > **Deprecated (2026-12-03).** This page documents a workflow that used the retired promptfoo-based
 > evaluation approach. The Workflow has not been updated, and should be considered non-functional. Use the standalone evaluator instead — see
 > [prompt-eval standalone evaluator](prompt-eval.md).
+>
+> Since 2026-12-03 the module no longer registers the real implementation:
+> `module.py` registers a canary (`src/edd_refinement_workflow/canary.py`)
+> under the same `EddRefinementWorkflow` type name, which raises
+> `EddRefinementDeprecatedError` on any start attempt. The original
+> implementation in `workflow.py` is retained for reference/tests only.
 
 
 The `edd_refinement_workflow` persists durable, schema-versioned run state in the target repository under `.process/edd/<run_id>/progress.json`.

@@ -25,6 +25,10 @@ class OutOfScopeModificationError(Exception):
         )
 
 
+# NOTE (2026-12-03): this implementation is retained for reference and tests
+# but is no longer registered by module.py — it depends on the retired
+# promptfoo-based evaluation harness. The module registers the canary in
+# canary.py, which raises EddRefinementDeprecatedError on any run attempt.
 class EddRefinementWorkflow:
     def __init__(self) -> None:
         self._approval_request = None
