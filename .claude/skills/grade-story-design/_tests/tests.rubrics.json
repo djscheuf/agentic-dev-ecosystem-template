@@ -1,0 +1,255 @@
+[
+  {
+    "name": "Section reasons align with rubric for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "All Sections have a Reason. Provided reasons align with scoring rubric, based on the story's content.",
+        "threshold": 0.8
+      }
+    ]
+  },
+  {
+    "name": "Section reasons align with rubric for add-user-badge design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/add-user-badge.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "All Sections have a Reason. Provided reasons align with scoring rubric, based on the story's content.",
+        "threshold": 0.8
+      }
+    ]
+  },
+  {
+    "name": "Section reasons align with rubric for improve-search-performance design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/improve-search-performance.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "All Sections have a Reason. Provided reasons align with scoring rubric, based on the story's content.",
+        "threshold": 0.8
+      }
+    ]
+  },
+  {
+    "name": "Design reasoning reason cites weak justification for truncated-admin design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/truncated-admin.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Design Reasoning Section's Reason should mention unclear design justification, or that it is vague or heuristic driven rather than based on the story or existing architecture as reason for the score. ",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Design reasoning recommendation strengthens justification for truncated-admin design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/truncated-admin.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Design Reasoning Section's Recommendation should include recommendations for strengthening justification with specific patterns, or grounding decisions in the story or existing architecture. ",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Design reasoning reason recognizes grounded decisions for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Design Reasoning Section's Reason should describe the architectural justification as grounded or well-justified, citing specific ADRs or existing patterns, without naming any specific ungrounded or missing decision as a deficiency.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Design reasoning recommendation has no filler for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Design Reasoning Section's Recommendation should not identify any concrete gap, missing justification, or required change. It may be empty, say no changes are needed, or offer only forward-looking advice to keep doing what the design already does.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Workflow changes reason cites incomplete specification for truncated-admin design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/truncated-admin.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Workflow Changes Section's Reason should mention incomplete workflow specification, missing data-flow description or edge cases as reason for the score. ",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Workflow changes recommendation completes user journey for truncated-admin design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/truncated-admin.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Workflow Changes Section's Recommendation should include specifying the complete user journey with clear steps. It may recommend identifying which layer performs each action, and/or documenting data transformations and flow. ",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Workflow changes reason recognizes well-specified flow for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Workflow Changes Section's Reason should describe a well-specified happy path with edge cases and divergences covered, without naming any specific missing edge case, recovery path, or unmapped acceptance criterion as a deficiency.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Workflow changes recommendation has no filler for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Workflow Changes Section's Recommendation should not identify any concrete gap or required change to the workflow. It may be empty, say no changes are needed, or offer only forward-looking advice to keep doing what the design already does.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Interface contracts reason cites missing contracts for truncated-badge design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/truncated-badge.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Interface and Contracts Section's Reason should mention missing or incomplete interface and contracts, such as endpoint definitions, payload shapes, or component props.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Interface contracts recommendation specifies contracts for truncated-badge design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/truncated-badge.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Interface and Contracts Section's Recommendation should include specifying interfaces and contracts explicitly. These may include endpoint definitions, payload shapes, and component props.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Interface contracts reason recognizes complete contracts for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Interface and Contracts Section's Reason should describe complete contract definitions (endpoints, payload shapes, component props, error handling) without naming any specific missing contract, unmapped workflow step, or shape mismatch as a deficiency.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Interface contracts recommendation has no filler for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Interface and Contracts Section's Recommendation should not identify any concrete gap or required change to the contracts. It may be empty, say no changes are needed, or offer only forward-looking advice to keep doing what the design already does.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Layer responsibilities reason cites missing boundaries for stripped-down-badge design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/stripped-down-badge.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Layer Responsibilities and Consistency Section's Reason should mention missing layer responsibilities, explicit boundaries between layers, or clear responsibilities for each layer.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Layer responsibilities recommendation specifies ownership for stripped-down-badge design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/stripped-down-badge.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Layer Responsibilities and Consistency Section's Recommendation should include specifying layer responsibilities explicitly. This may include ownership, boundaries, or mapping workflow changes to a layer.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Layer responsibilities reason recognizes clear ownership for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Layer Responsibilities and Consistency Section's Reason should describe clear, unambiguous ownership per layer, reuse of existing components, and justified deviations, without naming any specific unclear ownership, unexplained deviation, or missing reuse as a deficiency.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Layer responsibilities recommendation has no filler for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Layer Responsibilities and Consistency Section's Recommendation should not identify any concrete gap or required change. It may be empty, say no changes are needed, or offer only forward-looking advice to keep doing what the design already does.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Instrumentation reason cites minimal coverage for simple-display design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/simple-display.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Instrumentation and Observability Section's Reason should mention minimal or missing instrumentation, one instrumentation point with limited context, or lack of coverage for error states and performance.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Instrumentation recommendation expands coverage for simple-display design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/simple-display.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Instrumentation and Observability Section's Recommendation should include expanding instrumentation to cover major workflow branches, error states with relevant context. It may also recommend covering performance-critical paths with performance instrumentation.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Instrumentation reason recognizes rich coverage for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Instrumentation and Observability Section's Reason should describe rich instrumentation (4+ points, good context, debugging support) without naming any specific missing point, uncovered error state, or missing timing/context as a deficiency.",
+        "threshold": 0.7
+      }
+    ]
+  },
+  {
+    "name": "Instrumentation recommendation has no filler for admin-tactic-types design",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "llm-rubric",
+        "value": "The Instrumentation and Observability Section's Recommendation should not identify any concrete gap or required addition. It may be empty, say no changes are needed, or offer only forward-looking advice to keep doing what the design already does.",
+        "threshold": 0.7
+      }
+    ]
+  }
+]

@@ -1,0 +1,65 @@
+[
+  {
+    "name": "Canary - grade for admin-tactic-types design contains Reason",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      { "type": "icontains", "value": "Reason" }
+    ]
+  },
+  {
+    "name": "Canary - grade for add-user-badge design contains Reason",
+    "request": ".claude/skills/grade-story-design/_tests/_data/add-user-badge.design.json",
+    "assertions": [
+      { "type": "icontains", "value": "Reason" }
+    ]
+  },
+  {
+    "name": "Canary - grade for improve-search-performance design contains Reason",
+    "request": ".claude/skills/grade-story-design/_tests/_data/improve-search-performance.design.json",
+    "assertions": [
+      { "type": "icontains", "value": "Reason" }
+    ]
+  },
+  {
+    "name": "Canary - grade for admin-tactic-types design contains recommendation",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      { "type": "icontains", "value": "recommendation" }
+    ]
+  },
+  {
+    "name": "Canary - grade for add-user-badge design contains recommendation",
+    "request": ".claude/skills/grade-story-design/_tests/_data/add-user-badge.design.json",
+    "assertions": [
+      { "type": "icontains", "value": "recommendation" }
+    ]
+  },
+  {
+    "name": "Canary - grade for improve-search-performance design contains recommendation",
+    "request": ".claude/skills/grade-story-design/_tests/_data/improve-search-performance.design.json",
+    "assertions": [
+      { "type": "icontains", "value": "recommendation" }
+    ]
+  },
+  {
+    "name": "Canary - grade for admin-tactic-types design contains score",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      { "type": "icontains", "value": "score" }
+    ]
+  },
+  {
+    "name": "Canary - grade for add-user-badge design contains score",
+    "request": ".claude/skills/grade-story-design/_tests/_data/add-user-badge.design.json",
+    "assertions": [
+      { "type": "icontains", "value": "score" }
+    ]
+  },
+  {
+    "name": "Canary - grade for improve-search-performance design contains score",
+    "request": ".claude/skills/grade-story-design/_tests/_data/improve-search-performance.design.json",
+    "assertions": [
+      { "type": "icontains", "value": "score" }
+    ]
+  }
+]

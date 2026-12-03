@@ -1,0 +1,72 @@
+[
+  {
+    "name": "Grade for admin-tactic-types design is valid per design-grade schema",
+    "request": ".claude/skills/grade-story-design/_tests/_data/admin-tactic-types.design.json",
+    "assertions": [
+      {
+        "type": "json-schema",
+        "value": { "file": ".claude/skills/grade-story-design/schema/design-grade.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Grade for add-user-badge design is valid per design-grade schema",
+    "request": ".claude/skills/grade-story-design/_tests/_data/add-user-badge.design.json",
+    "assertions": [
+      {
+        "type": "json-schema",
+        "value": { "file": ".claude/skills/grade-story-design/schema/design-grade.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Grade for improve-search-performance design is valid per design-grade schema",
+    "request": ".claude/skills/grade-story-design/_tests/_data/improve-search-performance.design.json",
+    "assertions": [
+      {
+        "type": "json-schema",
+        "value": { "file": ".claude/skills/grade-story-design/schema/design-grade.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Grade for truncated-admin design is valid per design-grade schema",
+    "request": ".claude/skills/grade-story-design/_tests/_data/truncated-admin.design.json",
+    "assertions": [
+      {
+        "type": "json-schema",
+        "value": { "file": ".claude/skills/grade-story-design/schema/design-grade.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Grade for truncated-badge design is valid per design-grade schema",
+    "request": ".claude/skills/grade-story-design/_tests/_data/truncated-badge.design.json",
+    "assertions": [
+      {
+        "type": "json-schema",
+        "value": { "file": ".claude/skills/grade-story-design/schema/design-grade.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Grade for stripped-down-badge design is valid per design-grade schema",
+    "request": ".claude/skills/grade-story-design/_tests/_data/stripped-down-badge.design.json",
+    "assertions": [
+      {
+        "type": "json-schema",
+        "value": { "file": ".claude/skills/grade-story-design/schema/design-grade.schema.json" }
+      }
+    ]
+  },
+  {
+    "name": "Grade for simple-display design is valid per design-grade schema",
+    "request": ".claude/skills/grade-story-design/_tests/_data/simple-display.design.json",
+    "assertions": [
+      {
+        "type": "json-schema",
+        "value": { "file": ".claude/skills/grade-story-design/schema/design-grade.schema.json" }
+      }
+    ]
+  }
+]
