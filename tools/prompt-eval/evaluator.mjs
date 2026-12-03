@@ -59,22 +59,33 @@ function usageTotal(calls) {
   return { total_tokens: sum("total_tokens"), cost_usd: sum("cost_usd") };
 }
 
-export async function evaluate(suite, plan, { invoke = invokeDevin, runJudge = judge, onEvent = () => {} } = {}) {
-  const jobs = suite.models.flatMap((model) => plan.tests.map((test) => ({ model, test, assertions: new Map(), targetUsage: [], judgeUsage: [] })));
+export async function evaluate(suite, plan, { invoke = invokeDevin, runJudge = judge, onEvent = () => {}, artifactPerTest = false } = {}) {
+  const jobs = suite.models.flatMap((model) => plan.tests.map((test) => ({ model, test, assertions: new Map(), judgeUsage: [] })));
+  const groups = new Map();
+  for (const job of jobs) {
+    const key = artifactPerTest ? job : `${job.model.id}${job.test.rendered_prompt}`;
+    if (!groups.has(key)) groups.set(key, { model: job.model, jobs: [] });
+    groups.get(key).jobs.push(job);
+    job.group = groups.get(key);
+  }
+  const generations = [...groups.values()];
   const timings = new Map();
   const limit = suite.execution.max_concurrency;
   const common = { timeoutMs: suite.execution.timeout_seconds * 1000, cwd: suite.root };
-  const generation = async (job) => {
-    const key = job.model.id;
+  const generation = async (group) => {
+    const key = group.model.id;
     if (!timings.has(key)) timings.set(key, { start: performance.now() });
+    const representative = group.jobs[0].test;
+    let result;
     try {
-      job.generation = await invoke(job.test.rendered_prompt, { ...common, model: key, testName: job.test.name, instanceId: randomUUID() });
-      if (job.generation.error_code === ErrorCode.NONE && typeof job.generation.stdout !== "string") job.generation = { error_code: ErrorCode.INTERPRETATION, reason: "Harness returned no text response" };
+      result = await invoke(representative.rendered_prompt, { ...common, model: key, testName: representative.name, instanceId: randomUUID() });
+      if (result.error_code === ErrorCode.NONE && typeof result.stdout !== "string") result = { error_code: ErrorCode.INTERPRETATION, reason: "Harness returned no text response" };
     } catch (error) {
-      job.generation = { error_code: ErrorCode.RUN, reason: error.message };
+      result = { error_code: ErrorCode.RUN, reason: error.message };
     }
-    job.targetUsage.push(job.generation.usage);
-    await Promise.all(job.test.assertions.filter((a) => a.type !== "llm-rubric").map(async (assertion) => {
+    group.result = result;
+    for (const job of group.jobs) job.generation = result;
+    await Promise.all(group.jobs.flatMap((job) => job.test.assertions.filter((a) => a.type !== "llm-rubric").map(async (assertion) => {
       let result;
       try {
         if (job.generation.error_code !== ErrorCode.NONE) result = errorResult(job.generation.error_code, job.generation.reason);
@@ -90,11 +101,11 @@ export async function evaluate(suite, plan, { invoke = invokeDevin, runJudge = j
       } catch (error) { result = errorResult(ErrorCode.RUN, error.message); }
       job.assertions.set(assertion.key, result);
       onEvent("det");
-    }));
+    })));
     timings.get(key).end = performance.now();
   };
   onEvent("phase:deterministic");
-  await parallel(jobs, limit, generation);
+  await parallel(generations, limit, generation);
   onEvent("phase:judge");
   const rubricJobs = jobs.flatMap((job) => job.test.assertions.filter((a) => a.type === "llm-rubric").map((assertion) => ({ job, assertion })));
   await parallel(rubricJobs, limit, async ({ job, assertion }) => {
@@ -128,7 +139,8 @@ export async function evaluate(suite, plan, { invoke = invokeDevin, runJudge = j
       const pass = values.every((a) => a.pass);
       return [job.test.slug, {
         name: job.test.name, request: job.test.request, parameters: job.test.parameters, rendered_prompt: job.test.rendered_prompt,
-        response: job.generation.stdout ?? null, target_usage: job.generation.usage ?? null, pass, status: error ? "error" : pass ? "pass" : "fail",
+        response: job.generation.stdout ?? null, target_usage: job.generation.usage ?? null, artifact_shared: job.group.jobs.length > 1,
+        pass, status: error ? "error" : pass ? "pass" : "fail",
         score: error ? null : values.reduce((sum, a) => sum + a.score, 0) / values.length,
         details: error ? error.details : pass ? "All selected assertions passed" : "One or more selected assertions failed",
         error_code: error?.error_code ?? ErrorCode.NONE, assertions,
@@ -136,16 +148,16 @@ export async function evaluate(suite, plan, { invoke = invokeDevin, runJudge = j
     }));
     const values = Object.values(tests);
     const counts = { passed: values.filter((t) => t.status === "pass").length, failed: values.filter((t) => t.status === "fail").length, errors: values.filter((t) => t.status === "error").length, total: values.length };
-    const target = usageTotal(selected.flatMap((job) => job.targetUsage));
+    const target = usageTotal(generations.filter((group) => group.model.id === model.id).map((group) => group.result?.usage));
     const judging = usageTotal(selected.flatMap((job) => job.judgeUsage));
     const total = usageTotal([target, judging]);
     const timing = timings.get(model.id);
     report[`${model.provider}/${model.id}`] = {
-      model, mode: plan.mode, overall: counts.total ? counts.passed / counts.total * 100 : null,
+      model, mode: plan.mode, artifact_mode: artifactPerTest ? "per-test" : "shared", overall: counts.total ? counts.passed / counts.total * 100 : null,
       "test-run-time": timing ? (timing.end - timing.start) / 1000 : 0,
       "test-run-tokens": total.total_tokens, "test-run-cost": total.cost_usd,
       usage: { target, judge: judging, complete: total.total_tokens !== null, cost_complete: total.cost_usd !== null },
-      llm_calls: { target: selected.length, judge: selected.reduce((n, job) => n + job.judgeUsage.length, 0) },
+      llm_calls: { target: generations.filter((group) => group.model.id === model.id).length, judge: selected.reduce((n, job) => n + job.judgeUsage.length, 0) },
       status: counts.errors ? "error" : "complete", counts, tests,
     };
   }
@@ -153,14 +165,16 @@ export async function evaluate(suite, plan, { invoke = invokeDevin, runJudge = j
 }
 
 const help = `Usage: node tools/prompt-eval/evaluator.mjs <suite.json> [options]
-Reads a JSON suite, generates one response per model/test, runs deterministic
-assertions concurrently, then runs all selected rubric assertions after a global barrier.
+Reads a JSON suite, generates one response per model/unique rendered prompt,
+runs deterministic assertions concurrently, then runs all selected rubric
+assertions after a global barrier.
 Flags filter assertions, not whole mixed tests; empty tests are omitted.
 
   -h, --help                 Show this help without reading files or calling models
   --dry-run                  Validate models and print a plan; no inference/output files
   --deterministic-only       Select equals, icontains, isjson, json-schema and custom
   --judge-only               Select llm-rubric; mutually exclusive with deterministic-only
+  --artifact-per-test        Disable artifact reuse; generate one response per test
   -o, --output <path>         New JSON report path (never overwrites existing files)
   --repo-root <directory>    Explicit root; default: Git root of current directory
   --max-concurrency <n>      Positive call limit; overrides config (default 4)
@@ -175,6 +189,10 @@ Reports contain {suite, runDate, results}: repository-relative suite path,
 UTC ISO run-start timestamp (before preflight), and per-model results.
 Normal and dry runs query Devin's model catalog (authentication/network required).
 Only models needed by the selected mode are checked; no selected tests means no query.
+By default tests that render to the identical prompt share one generated
+artifact per model (artifact_mode "shared"); --artifact-per-test restores one
+call per test. Model usage/llm_calls count actual generations; per-test
+target_usage may repeat across tests marked artifact_shared.
 Dry-run makes no inference calls; counts include targets even for deterministic-only.
 Named deterministic/judge test counts may overlap; assertion counts expand over models.
 LLM counts are planned counts; target failures can prevent actual judge calls.
@@ -223,6 +241,7 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
     const { values, positionals } = parseArgs({ args, allowPositionals: true, options: {
       help: { type: "boolean", short: "h" }, "dry-run": { type: "boolean" },
       "deterministic-only": { type: "boolean" }, "judge-only": { type: "boolean" },
+      "artifact-per-test": { type: "boolean" },
       output: { type: "string", short: "o" }, "repo-root": { type: "string" },
       "max-concurrency": { type: "string" }, verbose: { type: "boolean", short: "v" }, quiet: { type: "boolean", short: "q" },
     } });
@@ -237,7 +256,7 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
       if (!Number.isInteger(n) || n <= 0) throw new Error("max-concurrency must be a positive integer");
       suite.execution.max_concurrency = n;
     }
-    const plan = planSuite(suite, values["deterministic-only"] ? "deterministic" : values["judge-only"] ? "judge" : "all");
+    const plan = planSuite(suite, values["deterministic-only"] ? "deterministic" : values["judge-only"] ? "judge" : "all", { artifactPerTest: values["artifact-per-test"] });
     let defaultOutput;
     if (!values.output && !suite.resultsPath) {
       const stamp = runDate.replace(/[-:T]/g, "").slice(0, 12);
@@ -258,11 +277,11 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
     await outputAvailable(output);
     await (dependencies.preflight ?? preflightModels)(suite, plan);
     if (values["dry-run"]) {
-      stdout(JSON.stringify({ dry_run: true, mode: plan.mode, counts: plan.counts, max_concurrency: suite.execution.max_concurrency, output, model_preflight: plan.counts.target_calls ? "passed" : "not needed (no selected tests)" }, null, 2));
+      stdout(JSON.stringify({ dry_run: true, mode: plan.mode, artifact_mode: values["artifact-per-test"] ? "per-test" : "shared", counts: plan.counts, max_concurrency: suite.execution.max_concurrency, output, model_preflight: plan.counts.target_calls ? "passed" : "not needed (no selected tests)" }, null, 2));
       return 0;
     }
     running = true;
-    const report = await evaluate(suite, plan, { ...dependencies, onEvent: (event) => { if (values.verbose) stderr(event); dependencies.onEvent?.(event); } });
+    const report = await evaluate(suite, plan, { ...dependencies, artifactPerTest: values["artifact-per-test"], onEvent: (event) => { if (values.verbose) stderr(event); dependencies.onEvent?.(event); } });
     await writeReport(output, { suite: suite.suitePath, runDate, results: report });
     const models = Object.values(report);
     const code = models.some((m) => m.counts.errors) ? 3 : models.some((m) => m.counts.failed) ? 1 : 0;

@@ -125,15 +125,17 @@ export async function loadSuite(path, root) {
   return { models, judge, execution, tests, resultsPath: suite.resultsPath, suitePath: relative(resolve(root), repoPath(root, path)).split(sep).join("/"), root: resolve(root), sources: [...sources] };
 }
 
-export function planSuite(suite, mode = "all") {
+export function planSuite(suite, mode = "all", { artifactPerTest = false } = {}) {
   requireValue(["all", "deterministic", "judge"].includes(mode), "Unknown evaluation mode");
   const tests = suite.tests.map((test) => ({ ...test, assertions: test.assertions.filter((a) => mode === "all" || (a.type === "llm-rubric" ? mode === "judge" : mode === "deterministic")) })).filter((test) => test.assertions.length);
   const deterministic = tests.reduce((n, t) => n + t.assertions.filter((a) => a.type !== "llm-rubric").length, 0);
   const rubric = tests.reduce((n, t) => n + t.assertions.filter((a) => a.type === "llm-rubric").length, 0);
-  const target_calls = tests.length * suite.models.length;
+  const unique_prompts = new Set(tests.map((t) => t.rendered_prompt)).size;
+  const target_calls = (artifactPerTest ? tests.length : unique_prompts) * suite.models.length;
   const judge_calls = rubric * suite.models.length;
   return { mode, tests, counts: {
     tests: tests.length,
+    unique_prompts,
     deterministic_tests: tests.filter((t) => t.assertions.some((a) => a.type !== "llm-rubric")).length,
     judge_tests: tests.filter((t) => t.assertions.some((a) => a.type === "llm-rubric")).length,
     deterministic_assertions: deterministic * suite.models.length,

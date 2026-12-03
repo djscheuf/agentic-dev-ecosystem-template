@@ -249,6 +249,13 @@ prompt-eval --help
 - `--max-concurrency` overrides the configured limit; `--verbose` shows phase events and `--quiet` suppresses diagnostics without suppressing machine output. Exit codes: 0 pass/empty/help/dry-run; 1 quality failures; 2 config/preflight; 3 runtime/report errors.
 - Verification: `node --test tools/prompt-eval/evaluator.test.mjs tools/prompt-eval/judge.test.mjs`. Live inference is not exercised in the agent environment because it lacks Devin authentication; model catalog parsing uses fixtures based on the user's output.
 
+## Shared-artifact increment — 2026-12-02
+
+- Tests that render to the identical prompt share one target generation per model (`artifact_mode: "shared"`, the default). The grouping key is `(model.id, rendered_prompt)`; `--artifact-per-test` restores one call per `(model, test)` job. For `evals/designImplementation.suite.json` this drops target calls from 19 to 3 per model.
+- The shared artifact result (response, error, usage) is assigned to every test in the group, so all assertions — deterministic and rubric — evaluate the same output text. Per-test `target_usage` repeats across group members; tests receiving a shared artifact are marked `artifact_shared: true` in the report. Model-level `usage.target`, `test-run-tokens`, and `llm_calls.target` count each generation once.
+- `planSuite` accepts `{ artifactPerTest }` and reports `unique_prompts`; `target_calls` reflects the planned call count under the selected mode. Dry-run output includes `artifact_mode`.
+- Judge calls are unchanged: rubric assertions are per-test/per-criterion and never shared.
+
 ## 9. Remaining work / decisions
 
 - Explicit file-backed request/parameter inputs beyond literal scalar parameters.

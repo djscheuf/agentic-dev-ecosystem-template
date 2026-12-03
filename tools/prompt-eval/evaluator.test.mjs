@@ -23,7 +23,7 @@ async function fixture(t, change = () => {}) {
 
 test("plans account for mixed tests, filters and every model call", async (t) => {
   const { suite } = await fixture(t);
-  assert.deepEqual(planSuite(suite).counts, { tests: 3, deterministic_tests: 2, judge_tests: 2, deterministic_assertions: 4, judge_assertions: 4, target_calls: 6, judge_calls: 4, total_llm_calls: 10 });
+  assert.deepEqual(planSuite(suite).counts, { tests: 3, unique_prompts: 3, deterministic_tests: 2, judge_tests: 2, deterministic_assertions: 4, judge_assertions: 4, target_calls: 6, judge_calls: 4, total_llm_calls: 10 });
   const d = planSuite(suite, "deterministic");
   assert.equal(d.counts.tests, 2);
   assert.equal(d.counts.total_llm_calls, 4);
@@ -59,6 +59,30 @@ test("global deterministic barrier, bounded calls, reuse and judge after failure
   assert.equal(report["devin/target"].tests.mixed.assertions["assertion-2"].pass, false);
   assert.equal(report["devin/target"].counts.total, 3);
   assert.equal(report["devin/target"]["test-run-tokens"], null);
+});
+
+test("identical rendered prompts share one artifact unless artifact-per-test", async (t) => {
+  const { suite } = await fixture(t, (config) => {
+    config.tests = [
+      { name: "Shared A", request: "same", assertions: [{ type: "icontains", value: "hello" }] },
+      { name: "Shared B", request: "same", assertions: [{ type: "equals", value: "hello" }] },
+    ];
+  });
+  const plan = planSuite(suite);
+  assert.equal(plan.counts.unique_prompts, 1);
+  assert.equal(plan.counts.target_calls, 2);
+  let calls = 0;
+  const report = await evaluate(suite, plan, { invoke: async () => { calls++; return { error_code: ErrorCode.NONE, stdout: "hello", usage: { total_tokens: 10, cost_usd: 0.01 } }; } });
+  assert.equal(calls, 2);
+  const target = report["devin/target"];
+  assert.equal(target.llm_calls.target, 1);
+  assert.equal(target["test-run-tokens"], 10);
+  assert.equal(target.tests["shared-a"].artifact_shared, true);
+  assert.equal(target.tests["shared-b"].response, "hello");
+  const perTest = await evaluate(suite, plan, { artifactPerTest: true, invoke: async () => { calls++; return { error_code: ErrorCode.NONE, stdout: "hello" }; } });
+  assert.equal(calls, 6);
+  assert.equal(perTest["devin/target"].llm_calls.target, 2);
+  assert.equal(perTest["devin/target"].tests["shared-a"].artifact_shared, false);
 });
 
 test("dry-run preflights filtered models without inference or output artifacts", async (t) => {
