@@ -1,5 +1,10 @@
 # EDD Refinement ProgressRecord
 
+> **Deprecated (2026-12-03).** This page documents a workflow that used the retired promptfoo-based
+> evaluation approach. The Workflow has not been updated, and should be considered non-functional. Use the standalone evaluator instead — see
+> [prompt-eval standalone evaluator](prompt-eval.md).
+
+
 The `edd_refinement_workflow` persists durable, schema-versioned run state in the target repository under `.process/edd/<run_id>/progress.json`.
 
 - `ProgressRecordStore` provides idempotent `create_or_resume`.

@@ -1,5 +1,11 @@
 # EDD Evaluation Run/Inspect Commands
 
+> **Deprecated (2026-12-03).** This page documents the retired promptfoo-based
+> evaluation approach (`scripts/run-eval.js` / `inspect-eval.js`). Use the
+> standalone evaluator instead — see
+> [prompt-eval standalone evaluator](prompt-eval.md).
+
+
 The `test_command` in an EDD refinement input must invoke `scripts/run-eval.js` directly; do not route it through `npm run test`, because npm's lifecycle banner pollutes stdout and breaks the JSON identity contract.
 
 ## Identity-chain contract
