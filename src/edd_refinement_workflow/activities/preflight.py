@@ -18,6 +18,9 @@ DEFAULT_LEASE_TTL_SECONDS = 3600
 def run_preflight(input_path: str, workflow_run_id: str) -> dict:
     """Resolve and validate the target repository inside the workflow, then
     build the normalized request the rest of the workflow consumes."""
+
+    
+
     input_path = Path(input_path)
     raw_input = json.loads(input_path.read_text(encoding="utf-8"))
     input_document = EddRefinementInput.from_path(input_path)
