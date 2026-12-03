@@ -1,0 +1,8 @@
+[
+  {
+    "name": "Admin tactic types design is valid per design schema",
+    "request": ".claude/skills/design-story-implementation/_tests/data/admin-tactic-types.analysis.json",
+    "parameters": { "current_reality": ".claude/skills/design-story-implementation/_tests/data/admin-tactic-types.audit.json" },
+    "assertions": [{ "type": "json-schema", "value": { "file": ".claude/skills/design-story-implementation/schema/design.schema.json" } }]
+  }
+]
