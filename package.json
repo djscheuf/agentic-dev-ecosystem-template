@@ -7,7 +7,12 @@
     "test": "node scripts/run-eval.js $1",
     "test:verbose": "cd evals && promptfoo eval --no-cache --verbose --config $1 > test.log",
     "view": "promptfoo view",
-    "inspect-eval": "node scripts/inspect-eval.js"
+    "inspect-eval": "node scripts/inspect-eval.js",
+    "eval": "node tools/prompt-eval/evaluator.mjs $1",
+    "eval:det": "node tools/prompt-eval/evaluator.mjs --deterministic-only $1",
+    "eval:judge": "node tools/prompt-eval/evaluator.mjs --judge-only $1",
+    "eval:dry": "node tools/prompt-eval/evaluator.mjs --dry-run $1"
+
   },
   "devDependencies": {
     "js-yaml": "^4.3.2"
